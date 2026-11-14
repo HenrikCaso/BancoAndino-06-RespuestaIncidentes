@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15a26f7244323ed4589c00c54eab323c, type: 3}
+  m_Name: Scenario06Data
+  m_EditorClassIdentifier: 
+  scenarioNumber: 6
+  bankName: BANCO ANDINO
+  scenarioTitle: Respuesta a incidentes
+  days:
+  - id: viernes
+    dayLabel: VIE 05 FEB
+    timestamp: 08:45
+    headline: Impresora SWIFT apagada
+    narrative: "Hugo Benavides encuentra apagada la impresora que registra los pagos
+      nocturnos. Se toma por una aver\xEDa com\xFAn y no se activa una respuesta."
+    technicalAnalysis: "INDICIO: un correo de phishing fue la entrada inicial del
+      caso. En esta se\xF1al, la impresora apagada elimina comprobantes y reduce
+      la visibilidad de las \xF3rdenes. Correlaciona el journal SWIFT, la cola de
+      impresi\xF3n y la conciliaci\xF3n bancaria; preserva registros y escala de
+      inmediato."
+    evidenceLabel: "Impresora sin confirmaciones impresas; primera se\xF1al ignorada."
+    actionChoices:
+    - "Activar el plan, retener \xF3rdenes SWIFT y avisar al equipo de respuesta."
+    - "Esperar al siguiente d\xEDa h\xE1bil para revisar la impresora."
+    - "Tratarlo como una aver\xEDa com\xFAn y reiniciar el equipo."
+    roleChoices:
+    - SOC 24/7
+    - "L\xEDder de respuesta"
+    - Operador SWIFT
+    - "Tesorer\xEDa / Cumplimiento"
+    recommendedActionIndex: 0
+    recommendedRoleIndex: 1
+    elapsedMinutesFromFirstSignal: 0
+  - id: sabado
+    dayLabel: "S\xC1B 06 FEB"
+    timestamp: "Aviso \xB7 hora no indicada"
+    headline: A file is missing or changed
+    narrative: "El sistema SWIFT no inicia y muestra que falta un archivo o fue cambiado.
+      La se\xF1al confirma que no era una falla rutinaria."
+    technicalAnalysis: "INDICIO: el terminal SWIFT no inicia y reporta un archivo
+      faltante o cambiado. A\xEDsla el equipo sin reiniciarlo; preserva registros
+      y memoria, calcula hashes de la copia forense, compara con la imagen confiable
+      y busca persistencia o movimiento lateral antes de restaurar."
+    evidenceLabel: "Mensaje de archivo faltante o cambiado; evidencia de manipulaci\xF3n."
+    actionChoices:
+    - "Preservar registros, aislar el terminal afectado y escalar como incidente
+      cr\xEDtico."
+    - Borrar archivos temporales y reintentar el inicio.
+    - Dejar el equipo sin revisar hasta que vuelva el personal.
+    roleChoices:
+    - SOC 24/7
+    - "L\xEDder de respuesta"
+    - Operador SWIFT
+    - "Tesorer\xEDa / Cumplimiento"
+    recommendedActionIndex: 0
+    recommendedRoleIndex: 0
+    elapsedMinutesFromFirstSignal: 1440
+  - id: lunes
+    dayLabel: LUN 08 FEB
+    timestamp: Feriado en Filipinas
+    headline: Solicitud de congelamiento sin acuse
+    narrative: "Se pide congelar los fondos, pero en Filipinas es feriado y la solicitud
+      no recibe lectura ni confirmaci\xF3n a tiempo."
+    technicalAnalysis: "RIESGO: un correo sin acuse no demuestra que el corresponsal
+      haya recibido o ejecutado el bloqueo. Verifica destinatario y referencias de
+      pago; llama al canal 24/7 previamente registrado, solicita confirmaci\xF3n
+      formal y anota hora, interlocutor y n\xFAmero de caso."
+    evidenceLabel: "Solicitud de congelamiento pendiente; falta confirmaci\xF3n del
+      receptor."
+    actionChoices:
+    - "Escalar por un canal alterno y confirmar recepci\xF3n con el banco corresponsal."
+    - Enviar el correo y esperar a que termine el feriado.
+    - "Cerrar la alerta porque el receptor est\xE1 fuera de oficina."
+    roleChoices:
+    - SOC 24/7
+    - "L\xEDder de respuesta"
+    - Operador SWIFT
+    - "Tesorer\xEDa / Cumplimiento"
+    recommendedActionIndex: 0
+    recommendedRoleIndex: 1
+    elapsedMinutesFromFirstSignal: 4320
+  - id: martes
+    dayLabel: MAR 09 FEB
+    timestamp: 09:11 a. m.
+    headline: La orden se lee tarde
+    narrative: "La orden de congelamiento por fin se abre el martes a las 9:11 a.
+      m.; para entonces, parte de los fondos ya sali\xF3."
+    technicalAnalysis: "INDICIO: el acuse llega el martes a las 09:11, cuando parte
+      de los fondos ya sali\xF3. Concilia cada mensaje SWIFT por referencia, monto
+      y destino; solicita recall al corresponsal, mantiene alertas de cuentas receptoras
+      y documenta la cadena de evidencia para Tesorer\xEDa y Cumplimiento."
+    evidenceLabel: "Acuse tard\xEDo; las transferencias deben conciliarse y mantenerse
+      retenidas."
+    actionChoices:
+    - "Confirmar recepci\xF3n, conciliar \xF3rdenes y reportar el incidente a direcci\xF3n
+      y cumplimiento."
+    - Reabrir las operaciones sin revisar las transferencias.
+    - Archivar el caso sin comunicarlo a los responsables.
+    roleChoices:
+    - SOC 24/7
+    - "L\xEDder de respuesta"
+    - Operador SWIFT
+    - "Tesorer\xEDa / Cumplimiento"
+    recommendedActionIndex: 0
+    recommendedRoleIndex: 3
+    elapsedMinutesFromFirstSignal: 5786
