@@ -8,6 +8,8 @@ public static class OperationsRoom3DBuilder
     public const string ScenePath = "Assets/Scenes/CentroOperaciones3D.unity";
     const string MaterialFolder = "Assets/Materials3D";
     const string ChairAssetPath = "Assets/Models/CC0/OfficeChair_LOD1.glb";
+    const string DeskAssetPath = "Assets/Models/CC0/OfficeDesk_LOD0.glb";
+    const string PhoneAssetPath = "Assets/Models/CC0/OfficeDeskPhone_LOD0.glb";
     const string MonitorAssetPath = "Assets/Models/CC0/DesktopMonitor_LOD2.glb";
     const string PrinterAssetPath = "Assets/Models/CC0/OfficeLaserPrinter_LOD0.glb";
     const float MonitorModelScale = 1.12f;
@@ -17,6 +19,7 @@ public static class OperationsRoom3DBuilder
     static Material steel;
     static Material darkSteel;
     static Material screen;
+    static Material deskFurniture;
     static Material glass;
     static Material paper;
     static Material red;
@@ -224,10 +227,11 @@ public static class OperationsRoom3DBuilder
                     var ledMaterial = (row + i) % 4 == 0 ? amber : ((row + i) % 3 == 0 ? red : green);
                     CreatePrimitive(parent, PrimitiveType.Sphere, prefix + "_LED_" + row, new Vector3(x - side * 0.59f, y + 0.055f, z - 0.25f), new Vector3(0.045f, 0.045f, 0.045f), ledMaterial);
                 }
-                CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Numero", new Vector3(x - side * 0.57f, 3.24f, z), new Vector3(0.035f, 0.18f, 0.60f), blue);
                 CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Manija", new Vector3(x - side * 0.57f, 1.55f, z + 0.31f), new Vector3(0.025f, 0.52f, 0.045f), chrome);
+                CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Placa_Identificacion",
+                    new Vector3(x - side * 0.57f, 2.77f, z), new Vector3(0.035f, 0.14f, 0.62f), darkSteel);
                 var rackLabel = AddText(parent, side < 0 ? "SWIFT / STORAGE" : "SOC / LOGS",
-                    new Vector3(x - side * 0.59f, 3.36f, z), 0.034f, Color.white, 28);
+                    new Vector3(x - side * 0.595f, 2.77f, z), 0.022f, Color.white, 20);
                 rackLabel.transform.localRotation = Quaternion.Euler(0f, side < 0 ? -90f : 90f, 0f);
             }
         }
@@ -238,57 +242,137 @@ public static class OperationsRoom3DBuilder
         var x = spec.position.x;
         var z = spec.position.z;
         var prefix = "PUESTO_" + (spec.index + 1).ToString("00");
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_PisoElevado", new Vector3(x, 0.055f, z), new Vector3(2.35f, 0.11f, 1.65f), darkSteel);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tablero", new Vector3(x, 1.02f, z), new Vector3(2.10f, 0.13f, 1.25f), steel);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Canto_Tablero", new Vector3(x, 0.947f, z), new Vector3(2.07f, 0.025f, 1.22f), darkSteel);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Faldon", new Vector3(x, 0.77f, z + 0.12f), new Vector3(1.85f, 0.34f, 0.08f), darkSteel);
-        for (var legX = -1; legX <= 1; legX += 2)
-            for (var legZ = -1; legZ <= 1; legZ += 2)
-                CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Pata_" + legX + legZ, new Vector3(x + legX * 0.88f, 0.48f, z + legZ * 0.48f), new Vector3(0.075f, 0.88f, 0.075f), chrome);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Cajonera", new Vector3(x - 0.68f, 0.78f, z + 0.34f), new Vector3(0.40f, 0.34f, 0.44f), darkSteel);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tirador_Cajon", new Vector3(x - 0.68f, 0.82f, z + 0.105f), new Vector3(0.20f, 0.025f, 0.025f), chrome);
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Teclado_Base", new Vector3(x, 1.105f, z - 0.39f), new Vector3(0.50f, 0.026f, 0.18f), rubber);
-        for (var row = 0; row < 5; row++)
-            for (var key = 0; key < 14; key++)
-                CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tecla_" + row + "_" + key,
-                    new Vector3(x - 0.21f + key * 0.031f, 1.124f, z - 0.452f + row * 0.031f),
-                    new Vector3(0.025f, 0.008f, 0.024f), (row == 4 && key == 12) ? spec.accent : chrome);
-        CreatePrimitive(parent, PrimitiveType.Capsule, prefix + "_Mouse", new Vector3(x + 0.55f, 1.125f, z - 0.38f),
-            new Vector3(0.095f, 0.045f, 0.14f), rubber, new Vector3(90f, 0f, 0f));
-
+        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Alfombrilla", new Vector3(x, 0.012f, z), new Vector3(2.0f, 0.024f, 1.30f), fabric);
+        var deskAsset = LoadImportedModel(DeskAssetPath);
         var monitorAsset = LoadImportedModel(MonitorAssetPath);
         Renderer monitorScreen;
-        if (monitorAsset != null)
-            monitorScreen = BuildDualMonitorStation(parent, spec, prefix, monitorAsset, out screenLabel);
+        if (deskAsset != null)
+            monitorScreen = BuildCC0DeskStation(parent, spec, prefix, deskAsset, monitorAsset, out screenLabel);
         else
-            monitorScreen = BuildProceduralMonitor(parent, spec, prefix, out screenLabel);
+        {
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tablero", new Vector3(x, 1.02f, z), new Vector3(2.10f, 0.13f, 1.25f), steel);
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Canto_Tablero", new Vector3(x, 0.947f, z), new Vector3(2.07f, 0.025f, 1.22f), darkSteel);
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Faldon", new Vector3(x, 0.77f, z + 0.12f), new Vector3(1.85f, 0.34f, 0.08f), darkSteel);
+            for (var legX = -1; legX <= 1; legX += 2)
+                for (var legZ = -1; legZ <= 1; legZ += 2)
+                    CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Pata_" + legX + legZ, new Vector3(x + legX * 0.88f, 0.48f, z + legZ * 0.48f), new Vector3(0.075f, 0.88f, 0.075f), chrome);
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Cajonera", new Vector3(x - 0.68f, 0.78f, z + 0.34f), new Vector3(0.40f, 0.34f, 0.44f), darkSteel);
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Teclado_Base", new Vector3(x, 1.105f, z - 0.39f), new Vector3(0.50f, 0.026f, 0.18f), rubber);
+            for (var row = 0; row < 5; row++)
+                for (var key = 0; key < 14; key++)
+                    CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tecla_" + row + "_" + key,
+                        new Vector3(x - 0.21f + key * 0.031f, 1.124f, z - 0.452f + row * 0.031f),
+                        new Vector3(0.025f, 0.008f, 0.024f), (row == 4 && key == 12) ? spec.accent : chrome);
+            CreatePrimitive(parent, PrimitiveType.Capsule, prefix + "_Mouse", new Vector3(x + 0.55f, 1.125f, z - 0.38f),
+                new Vector3(0.095f, 0.045f, 0.14f), rubber, new Vector3(90f, 0f, 0f));
+            if (monitorAsset != null)
+                monitorScreen = BuildDualMonitorStation(parent, spec, prefix, monitorAsset, out screenLabel);
+            else
+                monitorScreen = BuildProceduralMonitor(parent, spec, prefix, out screenLabel);
+        }
 
-        statusIndicator = CreatePrimitive(parent, PrimitiveType.Sphere, prefix + "_Indicador_Estado",
-            new Vector3(x, 1.105f, z + 0.02f), new Vector3(0.055f, 0.055f, 0.055f), spec.accent).GetComponent<Renderer>();
-        CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Tira_LED", new Vector3(x, 0.94f, z - 0.64f), new Vector3(1.70f, 0.035f, 0.035f), spec.accent);
+        statusIndicator = CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Indicador_Lineal",
+            new Vector3(x, deskAsset != null ? 0.70f : 0.94f, z - (deskAsset != null ? 0.395f : 0.64f)),
+            new Vector3(1.65f, 0.025f, 0.018f), spec.accent).GetComponent<Renderer>();
 
         AddText(parent, "ESTACIÓN " + (spec.index + 1).ToString("00") + "  ·  " + spec.subtitle,
-            new Vector3(x, 0.77f, z + 0.074f), 0.022f, spec.accent.color, 22);
+            new Vector3(x, deskAsset != null ? 0.70f : 0.77f, z - (deskAsset != null ? 0.43f : 0.12f)), 0.018f, spec.accent.color, 20);
         BuildErgonomicChair(parent, new Vector3(x, 0f, z - 1.05f), prefix + "_Silla_Analista");
 
         switch (spec.index)
         {
             case 0:
-                BuildPrinterProp(parent, new Vector3(x + 0.72f, 1.02f, z - 0.16f), spec.index);
+                BuildPrinterProp(parent, new Vector3(x - 0.73f, deskAsset != null ? 0.74f : 1.02f, z - 0.16f), spec.index);
                 break;
             case 1:
-                BuildAlertTerminal(parent, new Vector3(x + 0.67f, 1.10f, z - 0.28f), spec.index);
+                BuildAlertTerminal(parent, new Vector3(x - 0.73f, deskAsset != null ? 0.82f : 1.10f, z - 0.28f), spec.index);
                 break;
             case 2:
-                BuildFreezeRequest(parent, new Vector3(x, 1.13f, z - 0.28f));
-                BuildContactPhone(parent, new Vector3(x + 0.62f, 1.02f, z - 0.28f), spec.index);
+                BuildFreezeRequest(parent, new Vector3(x - 0.30f, deskAsset != null ? 0.74f : 1.13f, z - 0.28f));
+                BuildContactPhone(parent, new Vector3(x + 0.66f, deskAsset != null ? 0.74f : 1.02f, z - 0.28f), spec.index);
                 break;
             default:
-                BuildLateOrderClock(parent, new Vector3(x + 0.65f, 1.13f, z - 0.28f), spec.index);
+                BuildLateOrderClock(parent, new Vector3(x - 0.73f, deskAsset != null ? 0.74f : 1.13f, z - 0.28f), spec.index);
                 break;
         }
 
         return monitorScreen;
+    }
+
+    static Renderer BuildCC0DeskStation(Transform parent, StationSpec spec, string prefix, GameObject deskAsset,
+        GameObject monitorAsset, out TextMesh screenLabel)
+    {
+        var deskRoot = new GameObject(prefix + "_Escritorio_Oficina_CC0");
+        deskRoot.transform.SetParent(parent, false);
+        deskRoot.transform.localPosition = spec.position;
+        deskRoot.transform.localScale = new Vector3(1.65f, 1f, 1.15f);
+        var deskModel = PrefabUtility.InstantiatePrefab(deskAsset, deskRoot.transform) as GameObject;
+        if (deskModel == null)
+            deskModel = Object.Instantiate(deskAsset, deskRoot.transform);
+        deskModel.name = "Escritorio_con_Monitor_Teclado_Mouse_Lámpara_CC0";
+        deskModel.transform.localPosition = Vector3.zero;
+        deskModel.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        deskModel.transform.localScale = Vector3.one;
+
+        var deskBody = FindRendererStrict(deskModel.transform, "office-desk_mesh");
+        if (deskBody != null)
+            deskBody.sharedMaterial = DeskFurnitureMaterial(deskBody.sharedMaterial);
+
+        var mainDisplay = FindRendererByName(deskModel.transform, "screen");
+        if (mainDisplay == null)
+        {
+            Debug.LogWarning("El modelo de escritorio no contiene la malla de pantalla; se usará una estación de respaldo.");
+            var fallback = BuildProceduralMonitor(parent, spec, prefix, out screenLabel);
+            return fallback;
+        }
+
+        mainDisplay.sharedMaterial = screen;
+        mainDisplay.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        mainDisplay.receiveShadows = true;
+        var screenCollider = mainDisplay.GetComponent<BoxCollider>();
+        if (screenCollider == null)
+            screenCollider = mainDisplay.gameObject.AddComponent<BoxCollider>();
+        screenCollider.center = Vector3.zero;
+        screenCollider.size = new Vector3(2f, 1.08f, 0.08f);
+
+        var target = mainDisplay.GetComponent<IncidentWorkstationScreen>();
+        if (target == null)
+            target = mainDisplay.gameObject.AddComponent<IncidentWorkstationScreen>();
+        target.incidentIndex = spec.index;
+        target.screenRenderer = mainDisplay;
+        target.focusRenderer = mainDisplay;
+        target.interactionPrompt = "△ / E  ·  REVISAR EVIDENCIA EN ESTA ESTACIÓN";
+
+        var center = mainDisplay.bounds.center;
+        var faceZ = mainDisplay.bounds.min.z - 0.002f;
+        AddText(parent, "BANCO ANDINO  ·  SOC", new Vector3(center.x, center.y + 0.095f, faceZ), 0.0115f, spec.accent.color, 17);
+        screenLabel = AddText(parent, spec.title, new Vector3(center.x, center.y + 0.010f, faceZ), 0.016f, Color.white, 18);
+        AddText(parent, spec.date + "\n" + spec.subtitle, new Vector3(center.x, center.y - 0.085f, faceZ), 0.0105f, new Color(0.74f, 0.88f, 0.89f), 15);
+
+        if (monitorAsset != null)
+        {
+            var rightX = center.x + 0.78f;
+            var monitorBaseY = center.y - 0.298f * MonitorModelScale;
+            var monitorBaseZ = faceZ + 0.048f * MonitorModelScale + 0.010f;
+            CreateMonitorModel(parent, prefix + "_Monitor_Analítica", monitorAsset,
+                new Vector3(rightX, monitorBaseY, monitorBaseZ), -1, null, out var analyticsDisplay);
+            if (analyticsDisplay != null)
+                analyticsDisplay.sharedMaterial = screen;
+            AddText(parent, "CORRELACIÓN  ·  SIEM", new Vector3(rightX, center.y + 0.090f, faceZ), 0.011f, new Color(0.43f, 0.89f, 0.73f), 16);
+            var heights = new[] { 0.052f, 0.078f, 0.060f, 0.132f, 0.092f, 0.154f };
+            var colors = new[] { blue, green, green, amber, green, spec.accent };
+            for (var i = 0; i < heights.Length; i++)
+            {
+                var barX = rightX - 0.16f + i * 0.064f;
+                CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Grafico_SIEM_" + i,
+                    new Vector3(barX, center.y - 0.012f + heights[i] * 0.5f, faceZ), new Vector3(0.032f, heights[i], 0.007f), colors[i]);
+            }
+            CreatePrimitive(parent, PrimitiveType.Cube, prefix + "_Grafico_Base",
+                new Vector3(rightX, center.y - 0.015f, faceZ), new Vector3(0.42f, 0.006f, 0.007f), darkSteel);
+            AddText(parent, "SWIFT  ·  LOGS  ·  EDR", new Vector3(rightX, center.y - 0.115f, faceZ), 0.0105f, new Color(0.74f, 0.88f, 0.89f), 15);
+        }
+
+        return mainDisplay;
     }
 
     static Renderer BuildDualMonitorStation(Transform parent, StationSpec spec, string prefix, GameObject monitorAsset, out TextMesh screenLabel)
@@ -357,6 +441,8 @@ public static class OperationsRoom3DBuilder
         model.transform.localRotation = Quaternion.identity;
         model.transform.localScale = Vector3.one;
         displayRenderer = FindRendererByName(model.transform, "screen") ?? FindRendererByName(model.transform, "display");
+        if (displayRenderer != null)
+            displayRenderer.sharedMaterial = screen;
         if (incidentIndex >= 0)
         {
             var collider = root.AddComponent<BoxCollider>();
@@ -380,6 +466,16 @@ public static class OperationsRoom3DBuilder
         return renderers.Length > 0 ? renderers[0] : null;
     }
 
+    static Renderer FindRendererStrict(Transform root, string namePart)
+    {
+        var renderers = root.GetComponentsInChildren<Renderer>(true);
+        for (var i = 0; i < renderers.Length; i++)
+            if (renderers[i].name.IndexOf(namePart, System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                renderers[i].gameObject.name.IndexOf(namePart, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return renderers[i];
+        return null;
+    }
+
     static void BuildPrinterProp(Transform parent, Vector3 p, int incidentIndex)
     {
         var printerAsset = LoadImportedModel(PrinterAssetPath);
@@ -401,8 +497,8 @@ public static class OperationsRoom3DBuilder
             collider.size = new Vector3(0.42f, 0.24f, 0.36f);
             ConfigureTarget(root, incidentIndex, "△ / E  ·  INSPECCIONAR IMPRESORA SWIFT Y REGISTRAR LA PRIMERA SEÑAL",
                 FindRendererByName(model.transform, "printer_screen"));
-            CreatePrimitive(parent, PrimitiveType.Sphere, "LED_Impresora_SWIFT_Apagada", p + new Vector3(0.18f, 0.19f, -0.16f),
-                new Vector3(0.035f, 0.035f, 0.035f), red);
+            CreatePrimitive(parent, PrimitiveType.Cube, "LED_Impresora_SWIFT_Apagada", p + new Vector3(0.18f, 0.19f, -0.16f),
+                new Vector3(0.038f, 0.022f, 0.014f), red);
             return;
         }
 
@@ -438,6 +534,30 @@ public static class OperationsRoom3DBuilder
 
     static void BuildContactPhone(Transform parent, Vector3 p, int incidentIndex)
     {
+        var phoneAsset = LoadImportedModel(PhoneAssetPath);
+        if (phoneAsset != null)
+        {
+            var root = new GameObject("Telefono_24_7_Modelo_CC0_Interactivo");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = p;
+            root.transform.localRotation = Quaternion.identity;
+            var model = PrefabUtility.InstantiatePrefab(phoneAsset, root.transform) as GameObject;
+            if (model == null)
+                model = Object.Instantiate(phoneAsset, root.transform);
+            model.name = "Teléfono_IP_de_oficina_con_teclado_y_auricular";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one;
+            var phoneScreen = FindRendererByName(model.transform, "phone_screen");
+            if (phoneScreen != null)
+                phoneScreen.sharedMaterial = screen;
+            var collider = root.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, 0.05f, 0f);
+            collider.size = new Vector3(0.29f, 0.12f, 0.27f);
+            ConfigureTarget(root, incidentIndex, "△ / E  ·  LLAMAR AL CANAL 24/7 Y CONFIRMAR EL ACUSE", phoneScreen);
+            return;
+        }
+
         var phoneBase = CreatePrimitive(parent, PrimitiveType.Cube, "Telefono_24_7_Base", p + new Vector3(0f, 0.055f, 0f),
             new Vector3(0.34f, 0.075f, 0.25f), rubber);
         CreatePrimitive(parent, PrimitiveType.Cube, "Telefono_24_7_Pantalla", p + new Vector3(0f, 0.096f, -0.07f),
@@ -456,12 +576,14 @@ public static class OperationsRoom3DBuilder
 
     static void BuildLateOrderClock(Transform parent, Vector3 p, int incidentIndex)
     {
-        CreatePrimitive(parent, PrimitiveType.Cylinder, "Reloj_0911", p + new Vector3(-0.18f, 0.20f, 0.04f), new Vector3(0.27f, 0.035f, 0.27f), paper, new Vector3(90f, 0f, 0f));
-        CreatePrimitive(parent, PrimitiveType.Cube, "Reloj_Manecilla", p + new Vector3(-0.18f, 0.235f, 0.02f), new Vector3(0.018f, 0.018f, 0.16f), red);
-        var transfer = CreatePrimitive(parent, PrimitiveType.Cube, "Transferencia_Pendiente", p + new Vector3(0.18f, 0.13f, 0.03f), new Vector3(0.28f, 0.22f, 0.22f), amber);
-        AddText(parent, "09:11", p + new Vector3(-0.18f, 0.25f, 0.16f), 0.024f, new Color(0.17f, 0.22f, 0.25f), 34);
-        CreatePrimitive(parent, PrimitiveType.Sphere, "LED_Transferencia", p + new Vector3(0.18f, 0.29f, -0.085f), new Vector3(0.055f, 0.055f, 0.055f), red);
-        ConfigureTarget(transfer, incidentIndex, "△ / E  ·  CONCILIAR MENSAJES SWIFT Y SOLICITAR RECALL", transfer.GetComponent<Renderer>());
+        CreatePrimitive(parent, PrimitiveType.Cube, "Reloj_Digital_Carcasa", p + new Vector3(-0.18f, 0.10f, 0.03f), new Vector3(0.42f, 0.22f, 0.13f), darkSteel);
+        var clockScreen = CreatePrimitive(parent, PrimitiveType.Cube, "Reloj_Digital_Pantalla", p + new Vector3(-0.18f, 0.11f, -0.041f), new Vector3(0.34f, 0.13f, 0.012f), screen);
+        AddText(parent, "09:11", p + new Vector3(-0.18f, 0.11f, -0.049f), 0.022f, new Color(1f, 0.36f, 0.30f), 30);
+        var transfer = CreatePrimitive(parent, PrimitiveType.Cube, "Alerta_Orden_SWIFT_Interactiva", p + new Vector3(0.36f, 0.12f, 0.03f), new Vector3(0.36f, 0.20f, 0.24f), amber);
+        CreatePrimitive(parent, PrimitiveType.Cube, "Alerta_Orden_SWIFT_Pantalla", p + new Vector3(0.36f, 0.13f, -0.095f), new Vector3(0.29f, 0.12f, 0.012f), screen);
+        AddText(parent, "ORDEN TARDÍA", p + new Vector3(0.36f, 0.13f, -0.103f), 0.008f, Color.white, 13);
+        CreatePrimitive(parent, PrimitiveType.Cube, "LED_Transferencia", p + new Vector3(0.36f, 0.235f, -0.102f), new Vector3(0.075f, 0.014f, 0.014f), red);
+        ConfigureTarget(transfer, incidentIndex, "△ / E  ·  CONCILIAR MENSAJES SWIFT Y SOLICITAR RECALL", clockScreen.GetComponent<Renderer>());
     }
 
     static void ConfigureTarget(GameObject targetObject, int incidentIndex, string prompt, Renderer focusRenderer)
@@ -477,15 +599,52 @@ public static class OperationsRoom3DBuilder
 
     static void BuildCenterConsole(Transform parent)
     {
-        CreatePrimitive(parent, PrimitiveType.Cube, "Consola_Central_Base", new Vector3(0f, 0.69f, -0.95f), new Vector3(3.8f, 0.16f, 1.05f), darkSteel);
-        CreatePrimitive(parent, PrimitiveType.Cube, "Consola_Central_Cubierta", new Vector3(0f, 0.80f, -0.95f), new Vector3(3.55f, 0.08f, 0.90f), steel);
+        var deskAsset = LoadImportedModel(DeskAssetPath);
+        if (deskAsset != null)
+        {
+            var root = new GameObject("Consola_Respuesta_SOC_24_7_Escritorio_CC0");
+            root.transform.SetParent(parent, false);
+            // Pull the command desk back into the room and slim it down to keep a clear route
+            // from the entrance to the four analyst stations.
+            root.transform.localPosition = new Vector3(0f, 0f, -1.12f);
+            root.transform.localScale = new Vector3(1.10f, 1f, 0.95f);
+            var model = PrefabUtility.InstantiatePrefab(deskAsset, root.transform) as GameObject;
+            if (model == null)
+                model = Object.Instantiate(deskAsset, root.transform);
+            model.name = "Puesto_de_mando_con_monitor_teclado_mouse_lámpara_y_taza_CC0";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one;
+            var deskBody = FindRendererStrict(model.transform, "office-desk_mesh");
+            if (deskBody != null)
+                deskBody.sharedMaterial = DeskFurnitureMaterial(deskBody.sharedMaterial);
+            var display = FindRendererByName(model.transform, "screen");
+            if (display != null)
+            {
+                display.sharedMaterial = screen;
+                var collider = display.gameObject.AddComponent<BoxCollider>();
+                collider.size = new Vector3(2f, 1.08f, 0.08f);
+                ConfigureTarget(display.gameObject, 2, "△ / E  ·  ABRIR EL TERMINAL DE RESPUESTA SOC 24/7", display);
+                var center = display.bounds.center;
+                var front = display.bounds.min.z - 0.002f;
+                AddText(parent, "SOC 24/7  ·  RESPUESTA", new Vector3(center.x, center.y + 0.035f, front), 0.013f, new Color(0.43f, 0.89f, 0.73f), 18);
+                AddText(parent, "CANAL DE GUARDIA  ·  ALERTAS ACTIVAS", new Vector3(center.x, center.y - 0.045f, front), 0.009f, Color.white, 13);
+            }
+            CreatePrimitive(parent, PrimitiveType.Cube, "Placa_Consola_Respuesta", new Vector3(0f, 0.69f, -1.46f), new Vector3(1.12f, 0.15f, 0.028f), darkSteel);
+            CreatePrimitive(parent, PrimitiveType.Cube, "Placa_Consola_Respuesta_LED", new Vector3(-0.50f, 0.69f, -1.48f), new Vector3(0.035f, 0.12f, 0.012f), green);
+            AddText(parent, "SOC 24/7  ·  RESPUESTA", new Vector3(0f, 0.69f, -1.48f), 0.014f, new Color(0.43f, 0.89f, 0.73f), 19);
+            BuildContactPhone(parent, new Vector3(0.48f, 0.74f, -1.30f), 2);
+            return;
+        }
+
+        CreatePrimitive(parent, PrimitiveType.Cube, "Consola_Central_Base", new Vector3(0f, 0.69f, -1.72f), new Vector3(2.7f, 0.16f, 0.78f), darkSteel);
+        CreatePrimitive(parent, PrimitiveType.Cube, "Consola_Central_Cubierta", new Vector3(0f, 0.80f, -1.72f), new Vector3(2.5f, 0.08f, 0.68f), steel);
         for (var i = -2; i <= 2; i++)
         {
-            var x = i * 0.57f;
-            CreatePrimitive(parent, PrimitiveType.Cube, "Tecla_Consola_" + i, new Vector3(x, 0.86f, -1.08f), new Vector3(0.40f, 0.025f, 0.20f), (i == 0 ? green : blue));
-            CreatePrimitive(parent, PrimitiveType.Cube, "Pantalla_Consola_" + i, new Vector3(x, 1.20f, -0.48f), new Vector3(0.46f, 0.36f, 0.07f), screen);
+            var x = i * 0.42f;
+            CreatePrimitive(parent, PrimitiveType.Cube, "Tecla_Consola_" + i, new Vector3(x, 0.86f, -1.91f), new Vector3(0.28f, 0.025f, 0.14f), (i == 0 ? green : blue));
         }
-        AddText(parent, "SOC 24/7  ·  RESPUESTA", new Vector3(0f, 0.69f, -1.49f), 0.015f, new Color(0.43f, 0.89f, 0.73f), 24);
+        AddText(parent, "SOC 24/7  ·  RESPUESTA", new Vector3(0f, 0.69f, -2.12f), 0.018f, new Color(0.43f, 0.89f, 0.73f), 22);
     }
 
     /// <summary>Uses a licensed, detailed ergonomic chair model, with a primitive fallback for offline imports.</summary>
@@ -707,6 +866,31 @@ public static class OperationsRoom3DBuilder
         material.SetColor("_EmissionColor", emission);
         EditorUtility.SetDirty(material);
         return material;
+    }
+
+    static Material DeskFurnitureMaterial(Material source)
+    {
+        const string path = MaterialFolder + "/MAT_3D_MuebleSOC.mat";
+        if (deskFurniture == null)
+            deskFurniture = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (deskFurniture == null)
+        {
+            if (source == null)
+                return steel;
+            deskFurniture = new Material(source);
+            deskFurniture.name = "MAT_3D_MuebleSOC";
+            AssetDatabase.CreateAsset(deskFurniture, path);
+        }
+        var tint = new Color(0.25f, 0.36f, 0.45f, 1f);
+        if (deskFurniture != null && deskFurniture.HasProperty("_BaseColor"))
+            deskFurniture.SetColor("_BaseColor", tint);
+        if (deskFurniture != null && deskFurniture.HasProperty("_Color"))
+            deskFurniture.SetColor("_Color", tint);
+        if (deskFurniture != null && deskFurniture.HasProperty("baseColorFactor"))
+            deskFurniture.SetColor("baseColorFactor", tint);
+        if (deskFurniture != null)
+            EditorUtility.SetDirty(deskFurniture);
+        return deskFurniture != null ? deskFurniture : steel;
     }
 
     readonly struct StationSpec

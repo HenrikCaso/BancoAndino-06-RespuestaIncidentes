@@ -1,36 +1,40 @@
-# Guía · Escenario 06: Respuesta a incidentes
+# Banco Andino · Escenario 06: Respuesta a incidentes
 
-## Qué se practica
+Proyecto Unity 6 para practicar la respuesta a las señales del caso del Banco Central de Bangladesh de febrero de 2016, dentro de una simulación ficticia del BANCO ANDINO. La aplicación inicia en un centro SOC 3D explorable y conserva una escena complementaria de realidad aumentada.
 
-La sala representa un SOC ficticio de BANCO ANDINO. El usuario analiza cuatro señales, relaciona la evidencia con el riesgo y propone quién debe responder. La escena recrea el caso de forma educativa; no simula conexión a SWIFT ni ejecuta acciones reales.
+## Abrir el proyecto
 
-## Inicio rápido
-
-1. Abre `BancoAndino-06-RespuestaIncidentes` con Unity **6000.1.17f1**.
-2. En `Assets/Scenes`, abre `CentroOperaciones3D.unity` y pulsa **Play**.
-3. Explora la sala. Centra la vista en un monitor o evidencia y pulsa **E**; en Android usa el botón verde **ABRIR** o **△**.
-4. En la consola SOC, selecciona un hito, el modo **Ataque 2016** o **Con defensa**, una acción y un responsable.
-5. Pulsa **Registrar decisión** para guardar. **Generar plan** resume las decisiones; **Reproducir secuencia** muestra el orden de las señales.
-
-## Hitos del caso
-
-| Fecha | Señal | Enfoque de análisis |
-|---|---|---|
-| Viernes 5 | Impresora SWIFT apagada | Tratar la anomalía como señal y preservar comprobantes y registros. |
-| Sábado 6 | Archivo faltante o cambiado | Aislar el terminal afectado y preservar evidencia antes de reiniciar. La hora del aviso no está indicada. |
-| Lunes 8 | Solicitud de congelamiento sin acuse | Escalar por un canal alterno y confirmar que la orden fue recibida, también durante el feriado. |
-| Martes 9, 09:11 | La orden se lee tarde | Conciliar mensajes y documentar la demora y sus consecuencias. |
+1. En Unity Hub selecciona **Add / Añadir → Add project from disk** y elige esta carpeta del proyecto.
+2. Ábrelo con Unity **6000.1.17f1**.
+3. En `Assets/Scenes`, abre `CentroOperaciones3D.unity` y pulsa **Play**.
+4. Al iniciar verás la sala libre. Acércate a un monitor o al objeto de evidencia del puesto; aparecerá una indicación para revisar ese hito. Presiona **△** o **E** (o haz clic desde PC) para abrir su expediente en la terminal SOC.
 
 ## Controles
 
-- **PC:** WASD/flechas para caminar, botón derecho + arrastre para mirar, **E** o clic para interactuar, **Esc** para cerrar, **Tab** para cambiar de modo, **←/→** para cambiar de hito y **Enter** para registrar.
-- **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** o **×** para interactuar.
-- **Android:** joystick izquierdo para caminar, arrastre a la derecha para mirar; botones en pantalla para las acciones.
+- **Android:** joystick táctil inferior izquierdo para caminar; arrastra el lado derecho libre de la pantalla para mirar. Mira un monitor u objeto de evidencia y usa el botón **Abrir terminal SOC**. ○ cierra la consola, × registra una decisión, □ alterna Ataque/Defensa, y L1/R1 cambian la señal anterior/siguiente.
+- **PC:** WASD o flechas para caminar; mantén pulsado el botón derecho del mouse y arrástralo para mirar. Apunta el centro de la vista a un monitor u objeto de evidencia y pulsa **E** o haz clic. **Esc** cierra la consola, **Tab** cambia el modo, **←/→** cambian la señal y **Enter** registra una decisión.
+- **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** (o **×**) para operar el elemento enfocado.
+- En la terminal elige una señal, selecciona una acción y un responsable, y pulsa **Registrar decisión**. **Generar plan** resume las decisiones; **Reproducir secuencia** recorre los hitos.
+- Usa **Abrir AR** para cambiar a la escena con marcadores.
 
-## Cambios visuales y de interacción
+## La sala SOC
 
-La escena añade cielo raso y paneles acústicos, cuatro puestos temáticos, modelos de monitor/silla/impresora, teclados, iluminación y objetos de evidencia. El shader de texto respeta la profundidad para que las letras de pantalla no se vean a través de la parte trasera de los monitores. Las estaciones y sus evidencias abren el expediente correspondiente; las decisiones correctas actualizan el plan de respuesta.
+La escena tiene una consola central compacta, retirada de la ruta principal, muro de estado SWIFT, cuatro puestos de análisis con monitores dobles, modelos de silla ergonómica e impresora láser, y gabinetes de servidores laterales. Los escritorios usan un acabado azul acero más oscuro para mejorar el contraste. Las etiquetas de los monitores respetan la profundidad, de modo que la carcasa tapa el texto cuando se mira desde atrás. Cada escritorio presenta el objeto de su señal: impresora SWIFT apagada, terminal con archivo faltante/alterado, solicitud de congelamiento con teléfono 24/7 y reloj de las 09:11 con transferencia pendiente. Al apuntar a esos objetos se puede abrir directamente el expediente asociado. Al registrar decisiones correctas en modo **Con defensa**, los indicadores de estación muestran el avance de contención.
 
-## Recursos externos
+Los cuatro hitos son: viernes 5 (impresora SWIFT apagada), sábado 6 (archivo faltante o cambiado; el expediente no indica hora), lunes 8 (solicitud de congelamiento sin acuse en feriado) y martes 9 a las 09:11 (lectura tardía). **Ataque 2016** representa las señales y la respuesta tardía; **Con defensa** permite practicar escalamiento temprano, aislamiento, preservación, confirmación por canal alterno y conciliación.
 
-Los modelos CC0 y sus créditos están documentados en `Assets/Models/CC0/ASSETS_LICENSES.md`. El SDK/escena AR de Vuforia se mantiene fuera de este repositorio 3D. Si se abre **AR · Marcadores** en esta versión, la aplicación indica que la escena AR no está incluida.
+## Archivos importantes
+
+- Inicio 3D: `Assets/Scenes/CentroOperaciones3D.unity`.
+- Escena AR: `Assets/Scenes/RespuestaARScene.unity`.
+- Datos de escenario: `Assets/Data/Scenario06Data.asset`.
+- Marcadores AR: `Assets/Targets/Scenario06/`.
+- Lógica: `Assets/Scripts/Scenario06/`.
+- Constructores de escenas: `Assets/Editor/OperationsRoom3DBuilder.cs` y `Assets/Editor/Scenario06Builder.cs`.
+- Modelos externos CC0: `Assets/Models/CC0/ASSETS_LICENSES.md`.
+
+## Android y AR
+
+El APK se entrega junto a la carpeta del proyecto en `BancoAndino_06_CentroOperaciones_3D_AR.apk`. El proyecto conserva Vuforia Engine 11.4.4. La escena 3D funciona sin licencia de Vuforia; para escanear marcadores se necesita una clave Basic válida en **Window → Vuforia Configuration**. No subas esa clave a un repositorio público.
+
+La aplicación es didáctica: nombres y banco ficticios; no ejecuta malware, no accede a redes o cuentas bancarias y no envía órdenes reales.

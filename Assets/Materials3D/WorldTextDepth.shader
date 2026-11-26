@@ -11,7 +11,7 @@ Shader "BancoAndino/WorldTextDepth"
         // TextMesh winding differs from ordinary mesh winding; depth testing below
         // still lets the monitor casing occlude the label from behind.
         Cull Off
-        ZWrite Off
+        ZWrite On
         ZTest LEqual
         Blend SrcAlpha OneMinusSrcAlpha
 
@@ -52,6 +52,7 @@ Shader "BancoAndino/WorldTextDepth"
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 glyph = tex2D(_MainTex, i.uv);
+                clip(glyph.a - 0.02);
                 return fixed4(i.color.rgb, i.color.a * glyph.a);
             }
             ENDHLSL
