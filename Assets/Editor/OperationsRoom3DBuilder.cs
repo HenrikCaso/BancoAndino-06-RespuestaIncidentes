@@ -198,14 +198,14 @@ public static class OperationsRoom3DBuilder
         CreatePrimitive(parent, PrimitiveType.Cube, "Borde_Pantalla_Superior", new Vector3(0f, 4.0f, 4.775f), new Vector3(7.8f, 0.035f, 0.04f), blue);
         CreatePrimitive(parent, PrimitiveType.Cube, "Borde_Pantalla_Inferior", new Vector3(0f, 2.06f, 4.775f), new Vector3(7.8f, 0.035f, 0.04f), green);
 
-        AddText(parent, "CENTRO SWIFT  /  RESPUESTA A INCIDENTES", new Vector3(0f, 3.76f, 4.775f), 0.075f, new Color(0.62f, 0.89f, 1f), 58);
+        AddText(parent, "CENTRO SWIFT  /  RESPUESTA A INCIDENTES", new Vector3(0f, 3.76f, 4.775f), 0.055f, new Color(0.62f, 0.89f, 1f), 58);
         liveText = AddText(parent, "VIE 05 FEB · 08:45\nIMPRESORA SWIFT APAGADA\nATAQUE 2016 · RESPUESTA TARDÍA", new Vector3(0f, 3.00f, 4.77f), 0.052f, new Color(1f, 0.72f, 0.56f), 44);
-        AddText(parent, "ALERTAS  ·  EVIDENCIAS  ·  PROCEDIMIENTO", new Vector3(0f, 2.22f, 4.77f), 0.055f, new Color(0.45f, 0.94f, 0.69f), 42);
+        AddText(parent, "ALERTAS  ·  EVIDENCIAS  ·  PROCEDIMIENTO", new Vector3(0f, 2.22f, 4.77f), 0.047f, new Color(0.45f, 0.94f, 0.69f), 42);
 
-        CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_I", new Vector3(-4.92f, 2.94f, 4.89f), new Vector3(1.0f, 1.0f, 0.16f), darkSteel);
-        CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_D", new Vector3(4.92f, 2.94f, 4.89f), new Vector3(1.0f, 1.0f, 0.16f), darkSteel);
-        AddText(parent, "36\nÓRDENES", new Vector3(-4.92f, 3.05f, 4.78f), 0.055f, new Color(0.96f, 0.77f, 0.36f), 46);
-        AddText(parent, "US$66M\nPÉRDIDA FINAL", new Vector3(4.92f, 3.05f, 4.78f), 0.05f, new Color(1f, 0.42f, 0.34f), 43);
+        CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_I", new Vector3(-5.2f, 2.94f, 4.89f), new Vector3(1.28f, 1.0f, 0.16f), darkSteel);
+        CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_D", new Vector3(5.2f, 2.94f, 4.89f), new Vector3(1.28f, 1.0f, 0.16f), darkSteel);
+        AddText(parent, "36\nÓRDENES", new Vector3(-5.2f, 3.05f, 4.78f), 0.045f, new Color(0.96f, 0.77f, 0.36f), 46);
+        AddText(parent, "US$66M\nPÉRDIDA FINAL", new Vector3(5.2f, 3.05f, 4.78f), 0.036f, new Color(1f, 0.42f, 0.34f), 43);
     }
 
     static void BuildServerRacks(Transform parent)

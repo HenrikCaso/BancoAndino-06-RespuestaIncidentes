@@ -115,6 +115,24 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
             var timestamp = day != null ? day.dayLabel + " · " + day.timestamp : "ESCENARIO 06";
             // The bank identity and SOC title are fixed above the display; keep the live panel to three readable lines.
             wallDisplay.text = timestamp + "\n" + headline.ToUpperInvariant() + "\n" + modeLabel;
+            // Headlines vary by incident. Scale the whole live label to its longest line so no case spills
+            // over the central screen's frame when a longer event is selected.
+            var longestLine = 0;
+            var lineLength = 0;
+            for (var i = 0; i < wallDisplay.text.Length; i++)
+            {
+                if (wallDisplay.text[i] == '\n')
+                {
+                    if (lineLength > longestLine) longestLine = lineLength;
+                    lineLength = 0;
+                }
+                else
+                {
+                    lineLength++;
+                }
+            }
+            if (lineLength > longestLine) longestLine = lineLength;
+            wallDisplay.characterSize = 0.052f * Mathf.Clamp(36f / Mathf.Max(1, longestLine), 0.62f, 1f);
             wallDisplay.color = gameManager.mode == SimMode.Defensa ? DefenseGreen : new Color(1f, 0.72f, 0.56f);
         }
     }

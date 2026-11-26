@@ -1342,7 +1342,7 @@ TextMesh:
   m_GameObject: {fileID: 111502093}
   m_Text: CENTRO SWIFT  /  RESPUESTA A INCIDENTES
   m_OffsetZ: 0
-  m_CharacterSize: 0.075
+  m_CharacterSize: 0.055
   m_LineSpacing: 1.15
   m_Anchor: 4
   m_Alignment: 1
@@ -5764,7 +5764,7 @@ Transform:
   m_GameObject: {fileID: 431342499}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.92, y: 3.05, z: 4.78}
+  m_LocalPosition: {x: 5.2, y: 3.05, z: 4.78}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5780,7 +5780,7 @@ TextMesh:
   m_GameObject: {fileID: 431342499}
   m_Text: "US$66M\nP\xC9RDIDA FINAL"
   m_OffsetZ: 0
-  m_CharacterSize: 0.05
+  m_CharacterSize: 0.036
   m_LineSpacing: 1.15
   m_Anchor: 4
   m_Alignment: 1
@@ -7371,8 +7371,8 @@ Transform:
   m_GameObject: {fileID: 517672513}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.92, y: 2.94, z: 4.89}
-  m_LocalScale: {x: 1, y: 1, z: 0.16}
+  m_LocalPosition: {x: -5.2, y: 2.94, z: 4.89}
+  m_LocalScale: {x: 1.28, y: 1, z: 0.16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 332444731}
@@ -9017,7 +9017,7 @@ TextMesh:
   m_GameObject: {fileID: 692350690}
   m_Text: "ALERTAS  \xB7  EVIDENCIAS  \xB7  PROCEDIMIENTO"
   m_OffsetZ: 0
-  m_CharacterSize: 0.055
+  m_CharacterSize: 0.047
   m_LineSpacing: 1.15
   m_Anchor: 4
   m_Alignment: 1
@@ -25056,8 +25056,8 @@ Transform:
   m_GameObject: {fileID: 1877867084}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.92, y: 2.94, z: 4.89}
-  m_LocalScale: {x: 1, y: 1, z: 0.16}
+  m_LocalPosition: {x: 5.2, y: 2.94, z: 4.89}
+  m_LocalScale: {x: 1.28, y: 1, z: 0.16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 332444731}
@@ -28050,7 +28050,7 @@ Transform:
   m_GameObject: {fileID: 2042289809}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.92, y: 3.05, z: 4.78}
+  m_LocalPosition: {x: -5.2, y: 3.05, z: 4.78}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28066,7 +28066,7 @@ TextMesh:
   m_GameObject: {fileID: 2042289809}
   m_Text: "36\n\xD3RDENES"
   m_OffsetZ: 0
-  m_CharacterSize: 0.055
+  m_CharacterSize: 0.045
   m_LineSpacing: 1.15
   m_Anchor: 4
   m_Alignment: 1
