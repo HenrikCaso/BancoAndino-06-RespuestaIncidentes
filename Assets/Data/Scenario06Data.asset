@@ -20,21 +20,23 @@ MonoBehaviour:
     dayLabel: VIE 05 FEB
     timestamp: 08:45
     headline: Impresora SWIFT apagada
-    narrative: "Hugo Benavides encuentra apagada la impresora que registra los pagos
-      nocturnos. Se toma por una aver\xEDa com\xFAn y no se activa una respuesta."
-    technicalAnalysis: "INDICIO: un correo de phishing fue la entrada inicial del
-      caso. En esta se\xF1al, la impresora apagada elimina comprobantes y reduce
-      la visibilidad de las \xF3rdenes. Correlaciona el journal SWIFT, la cola de
-      impresi\xF3n y la conciliaci\xF3n bancaria; preserva registros y escala de
-      inmediato."
-    responseGuidance: "PASO 1/4 \xB7 Activa el protocolo, conserva el registro de la impresora y escala la alerta al l\xEDder de respuesta."
+    narrative: "A las 08:45, Hugo Benavides encuentra apagada la impresora que
+      registra pagos nocturnos y lo interpreta como una aver\xEDa. Es la primera
+      se\xF1al visible; las instrucciones fraudulentas ya hab\xEDan sido enviadas,
+      pero el expediente no precisa qu\xE9 pagos segu\xEDan pendientes a esa hora."
+    technicalAnalysis: "INDICIO: el expediente atribuye el acceso inicial a un
+      correo de phishing. La impresora apagada oculta comprobantes, pero no prueba
+      por s\xED sola que SWIFT o la Fed est\xE9n comprometidos. Compara el journal
+      independiente, la cola de impresi\xF3n y la conciliaci\xF3n; det\xE9n pagos
+      pendientes, preserva registros y escala de inmediato."
+    responseGuidance: "PASO 1/4 \xB7 Activa el protocolo, det\xE9n pagos pendientes, conserva registros y escala al l\xEDder."
     evidenceLabel: "Impresora sin confirmaciones impresas; primera se\xF1al ignorada."
     actionChoices:
-    - "Activar el plan, retener \xF3rdenes SWIFT y avisar al equipo de respuesta."
+    - "Activar el plan, detener pagos pendientes y solicitar stop/recall al corresponsal."
     - "Esperar al siguiente d\xEDa h\xE1bil para revisar la impresora."
     - "Tratarlo como una aver\xEDa com\xFAn y reiniciar el equipo."
     actionConsequences:
-    - "Activas al equipo de respuesta y detienes nuevas \xF3rdenes de pago mientras revisas los registros. En modo Defensa, elegirlo el viernes congela los fondos temprano."
+    - "Detienes nuevas \xF3rdenes y pides stop/recall urgente. Verifica qu\xE9 pagos ya se acreditaron y exige acuse del corresponsal; no des por recuperado el dinero."
     - "Esperas hasta el siguiente d\xEDa h\xE1bil. Sin comprobantes de la impresora, cuesta revisar pagos; durante el fin de semana el dinero podr\xEDa seguir saliendo."
     - "Reiniciar no elimina al atacante y podr\xEDa borrar rastros. La alerta no llega al equipo de seguridad, as\xED que el bloqueo tarda."
     roleChoices:
@@ -45,25 +47,29 @@ MonoBehaviour:
     recommendedActionIndex: 0
     recommendedRoleIndex: 1
     elapsedMinutesFromFirstSignal: 0
+    elapsedTimeApproximate: 0
   - id: sabado
     dayLabel: "S\xC1B 06 FEB"
-    timestamp: "Aviso \xB7 hora no indicada"
-    headline: A file is missing or changed
-    narrative: "El sistema SWIFT no inicia y muestra que falta un archivo o fue cambiado.
-      La se\xF1al confirma que no era una falla rutinaria."
-    technicalAnalysis: "INDICIO: el terminal SWIFT no inicia y reporta un archivo
-      faltante o cambiado. A\xEDsla el equipo sin reiniciarlo; preserva registros
-      y memoria, calcula hashes de la copia forense, compara con la imagen confiable
-      y busca persistencia o movimiento lateral antes de restaurar."
-    responseGuidance: "PASO 2/4 \xB7 A\xEDsla el terminal SWIFT, preserva el archivo y los registros, y escala al SOC 24/7."
-    evidenceLabel: "Mensaje de archivo faltante o cambiado; evidencia de manipulaci\xF3n."
+    timestamp: "Aviso \xB7 cerca del mediod\xEDa; hora aproximada"
+    headline: Archivo SWIFT faltante o cambiado
+    narrative: "El s\xE1bado el terminal SWIFT no inicia y muestra \xABA file is
+      missing or changed\xBB. Cerca del mediod\xEDa logran imprimir mensajes y
+      encuentran \xF3rdenes que el banco no reconoce. Piden detener pagos al
+      corresponsal por tel\xE9fono, correo y fax; es s\xE1bado en Nueva York y no
+      reciben respuesta."
+    technicalAnalysis: "INDICIO: la terminal no inicia y reporta un archivo faltante
+      o cambiado. Los mensajes pueden estar autenticados por SWIFT sin haber sido
+      autorizados por el banco. A\xEDsla la terminal sin reiniciarla; preserva
+      memoria y registros, compara copias confiables y solicita stop/recall al
+      corresponsal por el canal oficial."
+    responseGuidance: "PASO 2/4 \xB7 A\xEDsla la terminal, preserva evidencia y solicita stop/recall inmediato por un canal oficial."
+    evidenceLabel: "Aviso de archivo faltante/cambiado, \xF3rdenes no reconocidas y solicitud sin acuse."
     actionChoices:
-    - "Preservar registros, aislar el terminal afectado y escalar como incidente
-      cr\xEDtico."
+    - "Aislar la terminal, preservar evidencia y pedir stop/recall inmediato."
     - Borrar archivos temporales y reintentar el inicio.
     - Dejar el equipo sin revisar hasta que vuelva el personal.
     actionConsequences:
-    - "Desconectas de la red el terminal sin borrar sus datos. El equipo de seguridad conserva pruebas e investiga antes de restaurarlo."
+    - "Desconectas de la red la terminal sin borrar sus datos. El SOC conserva pruebas y, en paralelo, pide al corresponsal detener o recuperar las \xF3rdenes antes de restaurarla."
     - "Borrar archivos temporales elimina pistas; reiniciar podr\xEDa dejar que el programa malicioso vuelva a ejecutarse. No confirmas qu\xE9 archivo es confiable."
     - "El terminal comprometido sigue conectado todo el fin de semana. El atacante podr\xEDa pasar a otros equipos y ser\xE1 m\xE1s dif\xEDcil detenerlo."
     roleChoices:
@@ -73,13 +79,15 @@ MonoBehaviour:
     - "Tesorer\xEDa / Cumplimiento"
     recommendedActionIndex: 0
     recommendedRoleIndex: 0
-    elapsedMinutesFromFirstSignal: 1440
+    elapsedMinutesFromFirstSignal: 1635
+    elapsedTimeApproximate: 1
   - id: lunes
     dayLabel: LUN 08 FEB
-    timestamp: Feriado en Filipinas
+    timestamp: "Feriado en Filipinas \xB7 hora no indicada"
     headline: Solicitud de congelamiento sin acuse
-    narrative: "Se pide congelar los fondos, pero en Filipinas es feriado y la solicitud
-      no recibe lectura ni confirmaci\xF3n a tiempo."
+    narrative: "Se remite una solicitud de stop-payment al banco receptor, pero no
+      llega acuse ni confirmaci\xF3n de bloqueo. Es feriado en Filipinas; el expediente
+      tambi\xE9n informa que el banco estaba desconectado de SWIFT desde el domingo."
     technicalAnalysis: "RIESGO: un correo sin acuse no demuestra que el corresponsal
       haya recibido o ejecutado el bloqueo. Verifica destinatario y referencias de
       pago; llama al canal 24/7 previamente registrado, solicita confirmaci\xF3n
@@ -103,26 +111,27 @@ MonoBehaviour:
     recommendedActionIndex: 0
     recommendedRoleIndex: 1
     elapsedMinutesFromFirstSignal: 4320
+    elapsedTimeApproximate: 1
   - id: martes
     dayLabel: MAR 09 FEB
     timestamp: 09:11 a. m.
-    headline: La orden se lee tarde
-    narrative: "La orden de congelamiento por fin se abre el martes a las 9:11 a.
-      m.; para entonces, parte de los fondos ya sali\xF3."
-    technicalAnalysis: "INDICIO: el acuse llega el martes a las 09:11, cuando parte
-      de los fondos ya sali\xF3. Concilia cada mensaje SWIFT por referencia, monto
-      y destino; solicita recall al corresponsal, mantiene alertas de cuentas receptoras
-      y documenta la cadena de evidencia para Tesorer\xEDa y Cumplimiento."
-    responseGuidance: "PASO 4/4 \xB7 Confirma la hora del acuse, concilia las \xF3rdenes y notifica a Tesorer\xEDa y Cumplimiento."
-    evidenceLabel: "Acuse tard\xEDo; las transferencias deben conciliarse y mantenerse
-      retenidas."
+    headline: Solicitud leída; bloqueo por confirmar
+    narrative: "El martes 9, el banco receptor lee la solicitud a las 09:11. La
+      lectura no confirma que las cuentas est\xE9n inmovilizadas. El expediente del
+      curso sit\xFAa un retiro de unos US$58 millones a las 10:24, 73 minutos despu\xE9s."
+    technicalAnalysis: "INDICIO: el acuse de lectura llega a las 09:11; la ejecuci\xF3n
+      del bloqueo sigue sin confirmar. Verifica por tel\xE9fono oficial cada cuenta,
+      orden y saldo; solicita inmovilizaci\xF3n y stop/recall inmediato. El expediente
+      reporta un retiro de US$58 millones a las 10:24: quedan 73 minutos entre
+      ambos hitos para escalar y documentar."
+    responseGuidance: "PASO 4/4 \xB7 Verifica el bloqueo efectivo por cuenta; la lectura de las 09:11 no confirma ejecuci\xF3n. Escala antes de las 10:24."
+    evidenceLabel: "Lectura 09:11; bloqueo por confirmar; retiro reportado 10:24."
     actionChoices:
-    - "Confirmar recepci\xF3n, conciliar \xF3rdenes y reportar el incidente a direcci\xF3n
-      y cumplimiento."
+    - "Confirmar el bloqueo efectivo por cuenta, conciliar \xF3rdenes y escalar a Tesorer\xEDa/Cumplimiento."
     - Reabrir las operaciones sin revisar las transferencias.
     - Archivar el caso sin comunicarlo a los responsables.
     actionConsequences:
-    - "Comparas las transferencias con los registros y pides al banco intermediario intentar recuperar el dinero. Tesorer\xEDa y Cumplimiento reciben las pruebas."
+    - "Compruebas si cada cuenta qued\xF3 inmovilizada; una lectura no basta. Escalas por canal oficial antes del retiro reportado a las 10:24 y concilias las \xF3rdenes con Tesorer\xEDa y Cumplimiento."
     - "Reabrir sin revisar puede permitir nuevos pagos y hace m\xE1s dif\xEDcil saber a d\xF3nde fue el dinero ya enviado."
     - "Archivar sin avisar deja el dinero sin seguimiento y los responsables no tienen informaci\xF3n para actuar."
     roleChoices:
@@ -133,3 +142,4 @@ MonoBehaviour:
     recommendedActionIndex: 0
     recommendedRoleIndex: 3
     elapsedMinutesFromFirstSignal: 5786
+    elapsedTimeApproximate: 0

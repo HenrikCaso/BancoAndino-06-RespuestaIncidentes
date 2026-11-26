@@ -268,7 +268,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 21206768}
-  m_Text: "ESTACI\xD3N 04  \xB7  FONDOS EN MOVIMIENTO"
+  m_Text: "ESTACI\xD3N 04  \xB7  BLOQUEO POR CONFIRMAR"
   m_OffsetZ: 0
   m_CharacterSize: 0.018
   m_LineSpacing: 1.15
@@ -1081,7 +1081,7 @@ GameObject:
   - component: {fileID: 72653850}
   - component: {fileID: 72653849}
   m_Layer: 0
-  m_Name: "Texto_MAR_09_\xB7_09:11_FONDOS_EN_MOVIMIENTO"
+  m_Name: "Texto_MAR_09_\xB7_09:11_BLOQUEO_POR_CONFIRMAR"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1110,7 +1110,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 72653847}
-  m_Text: "MAR 09 \xB7 09:11\nFONDOS EN MOVIMIENTO"
+  m_Text: "MAR 09 \xB7 09:11\nBLOQUEO POR CONFIRMAR"
   m_OffsetZ: 0
   m_CharacterSize: 0.0105
   m_LineSpacing: 1.15
@@ -6427,7 +6427,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 464685128}
-  m_Text: "LUN 08 \xB7 FERIADO\nCONFIRMACI\xD3N PENDIENTE"
+  m_Text: "LUN 08 \xB7 HORA NO INDICADA\nCONFIRMACI\xD3N PENDIENTE"
   m_OffsetZ: 0
   m_CharacterSize: 0.0105
   m_LineSpacing: 1.15
@@ -8864,7 +8864,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 575082358}
-  m_Text: "S\xC1B 06 \xB7 HORA NO INDICADA\nINTEGRIDAD DE ARCHIVOS"
+  m_Text: "S\xC1B 06 \xB7 APROX. MEDIOD\xCDA\nORDENES SIN ACUSE"
   m_OffsetZ: 0
   m_CharacterSize: 0.0105
   m_LineSpacing: 1.15
@@ -20822,7 +20822,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1507490771}
-  m_Text: "36\n\xD3RDENES"
+  m_Text: "4 PAGOS\nUS$81,01 M"
   m_OffsetZ: 0
   m_CharacterSize: 0.045
   m_LineSpacing: 1.15
@@ -23506,7 +23506,7 @@ GameObject:
   - component: {fileID: 1742121602}
   - component: {fileID: 1742121601}
   m_Layer: 0
-  m_Name: "Texto_US$66M_P\xC9RDIDA_FINAL"
+  m_Name: "Texto_CORTE_2026_US$66,4M_PENDIENTES"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23535,7 +23535,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1742121599}
-  m_Text: "US$66M\nP\xC9RDIDA FINAL"
+  m_Text: "CORTE 2026\nUS$66,4 M PEND."
   m_OffsetZ: 0
   m_CharacterSize: 0.036
   m_LineSpacing: 1.15

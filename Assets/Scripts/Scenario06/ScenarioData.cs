@@ -41,4 +41,5 @@ public sealed class IncidentDayData
     public int recommendedActionIndex;
     public int recommendedRoleIndex;
     public int elapsedMinutesFromFirstSignal;
+    public bool elapsedTimeApproximate;
 }

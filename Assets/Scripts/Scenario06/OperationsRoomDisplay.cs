@@ -76,30 +76,31 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
             var stationDay = gameManager.data != null && gameManager.data.days != null && i < gameManager.data.days.Length
                 ? gameManager.data.days[i]
                 : null;
-            var completedCorrectly = stationDay != null && actionPicker != null && actionPicker.IsCorrect(stationDay);
-            var stationColor = completedCorrectly && gameManager.mode == SimMode.Defensa
+            var defenseApplied = stationDay != null && gameManager.mode == SimMode.Defensa &&
+                                 gameManager.HasDefense("respuesta_" + stationDay.id);
+            var stationColor = defenseApplied
                 ? DefenseGreen
                 : eventColors[i % eventColors.Length];
             var renderer = stationScreens[i];
             if (renderer != null)
-                SetScreenEmission(renderer, completedCorrectly && gameManager.mode == SimMode.Defensa
+                SetScreenEmission(renderer, defenseApplied
                     ? stationColor
                     : (i == selectedIndex ? stationColor : Idle),
-                    completedCorrectly && gameManager.mode == SimMode.Defensa ? 0.28f : (i == selectedIndex ? 0.12f : 0.012f));
+                    defenseApplied ? 0.28f : (i == selectedIndex ? 0.12f : 0.012f));
 
             if (stationTextDisplays != null && i < stationTextDisplays.Length && stationTextDisplays[i] != null)
             {
-                stationTextDisplays[i].color = completedCorrectly && gameManager.mode == SimMode.Defensa
+                stationTextDisplays[i].color = defenseApplied
                     ? DefenseGreen
                     : (i == selectedIndex
                     ? Color.Lerp(stationColor, Color.white, 0.20f)
                     : new Color(0.36f, 0.50f, 0.56f, 1f));
-                stationTextDisplays[i].fontStyle = i == selectedIndex || completedCorrectly ? FontStyle.Bold : FontStyle.Normal;
+                stationTextDisplays[i].fontStyle = i == selectedIndex || defenseApplied ? FontStyle.Bold : FontStyle.Normal;
             }
 
             if (stationIndicators != null && i < stationIndicators.Length && stationIndicators[i] != null)
-                SetEmission(stationIndicators[i], completedCorrectly ? DefenseGreen : eventColors[i % eventColors.Length],
-                    completedCorrectly ? 0.85f : 0.20f);
+                SetEmission(stationIndicators[i], defenseApplied ? DefenseGreen : eventColors[i % eventColors.Length],
+                    defenseApplied ? 0.85f : 0.20f);
         }
 
         if (modeBeacon != null)
@@ -110,7 +111,7 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
 
         if (wallDisplay != null)
         {
-            var modeLabel = gameManager.mode == SimMode.Defensa ? "CON DEFENSA · CONTROLES ACTIVOS" : "ATAQUE 2016 · RESPUESTA TARDÍA";
+            var modeLabel = gameManager.mode == SimMode.Defensa ? "CON DEFENSA · PLAN EN SIMULACIÓN" : "ATAQUE 2016 · CRONOLOGÍA FIJA";
             var headline = day != null ? day.headline : "Selecciona una señal";
             var timestamp = day != null ? day.dayLabel + " · " + day.timestamp : "ESCENARIO 06";
             // The bank identity and SOC title are fixed above the display; keep the live panel to three readable lines.

@@ -19,6 +19,22 @@ Proyecto académico en Unity 6: explora un centro de operaciones de seguridad (S
 - Texto espacial con prueba de profundidad: el contenido de los monitores queda tapado por la carcasa cuando se mira desde atrás.
 - Modelos CC0 de monitor, silla e impresora. Créditos y licencias: [ASSETS_LICENSES.md](Assets/Models/CC0/ASSETS_LICENSES.md).
 
+## Criterio histórico y modo Defensa
+
+- **Ataque 2016** es una reconstrucción fija. Las respuestas elegidas se evalúan como análisis; no se aplican ni alteran el resultado documentado.
+- **Con defensa** es un contrafactual educativo. Registra las acciones recomendadas, pero no simula la respuesta de un banco corresponsal ni declara fondos recuperados sin confirmación.
+- El informe BFIU registra que cuatro instrucciones por **US$81,01 millones** fueron abonadas en cuatro cuentas de Filipinas el 5 de febrero. No fija la hora del abono frente a la señal de las 08:45; por ello, el plan detiene lo pendiente y solicita stop/recall, pero no promete pérdidas cero.
+- El expediente del curso ubica la lectura de la solicitud a las **09:11** del martes y un retiro reportado de **US$58 millones a las 10:24**, 73 minutos después. La lectura no equivale a un congelamiento efectivo.
+- El informe auditado de Bangladesh Bank al 30 de junio de 2026 informa **US$14,60 millones recuperados desde Filipinas** y cerca de **US$66,40 millones aún pendientes**. La cifra general de US$101 millones incluye los US$20 millones dirigidos a Sri Lanka y luego recuperados; no debe confundirse con los US$81,01 millones abonados en Filipinas.
+- El sábado y el lunes no tienen hora exacta. El cronómetro los muestra como aproximaciones. Cambiar entre modos reinicia las decisiones y vuelve al viernes; las evidencias ya detectadas se conservan.
+
+### Fuentes históricas
+
+- [Bangladesh Financial Intelligence Unit, informe anual 2015–2016](https://www.bb.org.bd/pub/annual/bfiu/2015-2016.pdf): cuatro instrucciones por US$81,01 millones, acreditadas en Filipinas el 5 de febrero; movimientos posteriores y recuperaciones iniciales.
+- [Bangladesh Bank, estados financieros auditados 2025–2026](https://www.bb.org.bd/pub/annual/auditfirpt/auditfinreport2026.pdf): recuperación de US$14,60 millones desde Filipinas y cerca de US$66,40 millones pendientes al corte indicado.
+- [Departamento de Justicia de EE. UU., caso de intrusión a Bangladesh Bank](https://www.justice.gov/archives/opa/pr/north-korean-regime-backed-programmer-charged-conspiracy-conduct-multiple-cyber-attacks-and): spear-phishing, compromiso de terminales bancarias y mensajes SWIFT fraudulentos.
+- [Reserva Federal de Nueva York, declaración sobre Bangladesh](https://www.newyorkfed.org/newsevents/statements/2016/0311-2016): las instrucciones SWIFT fueron autenticadas según sus protocolos; la entidad dijo no tener evidencia de que sus propios sistemas fueran comprometidos.
+
 ## Controles
 
 - **PC:** WASD o flechas para moverte; botón derecho del ratón + arrastre para mirar; apunta al elemento y pulsa **E** o haz clic. **Esc** cierra la consola, **Tab** cambia Ataque/Defensa, **←/→** cambia la señal y **Enter** guarda.

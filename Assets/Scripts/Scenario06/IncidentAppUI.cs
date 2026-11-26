@@ -38,6 +38,7 @@ public sealed class IncidentAppUI : MonoBehaviour
     Button soundToggleButton;
     Button saveDecisionButton;
     Button openConsoleButton;
+    ScrollRect planScroll;
     GameObject spatialConsoleRoot;
     GameObject spatialControlsRoot;
     OperationsRoomVirtualJoystick virtualJoystick;
@@ -223,7 +224,8 @@ public sealed class IncidentAppUI : MonoBehaviour
         AddButton(commandRow, "GENERAR PLAN", 40, GeneratePlan, Blue, 14);
 
         statusLabel = AddText(panel, "Escanea una tarjeta; al primer marcador se abre su evidencia.", 13, Pale, 28, FontStyle.Normal);
-        planLabel = AddText(panel, "El plan aparecerá aquí. La hora exacta del aviso del sábado no está especificada en el expediente.", 13, Pale, 64, FontStyle.Normal);
+        planLabel = AddScrollableLayoutText(panel, "Plan_Resultado",
+            "El plan aparecerá aquí. Desliza el panel para leer todos los pasos y resultados.", 13, Pale, 82f, out planScroll);
 
     }
 
@@ -419,8 +421,9 @@ public sealed class IncidentAppUI : MonoBehaviour
             new Color(0.075f, 0.13f, 0.115f, 1f));
         statusLabel = AddAnchoredText(right.transform, "Respuesta_Estado", "① Lee el expediente del centro. ② Elige una acción resaltada en dorado.",
             14, new Color(0.55f, 0.96f, 0.73f), new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.23f), TextAnchor.MiddleLeft, FontStyle.Bold, true);
-        planLabel = AddAnchoredText(right.transform, "Respuesta_PlanTexto", "El plan generado aparecerá aquí.",
-            12, new Color(0.70f, 0.82f, 0.86f), new Vector2(0.05f, 0.025f), new Vector2(0.95f, 0.145f), TextAnchor.UpperLeft, FontStyle.Normal, true);
+        planLabel = AddAnchoredScrollableText(right.transform, "Respuesta_PlanTexto",
+            "El plan generado aparecerá aquí. Desliza el panel para leer todos los pasos y resultados.",
+            12, new Color(0.70f, 0.82f, 0.86f), new Vector2(0.05f, 0.025f), new Vector2(0.95f, 0.145f), out planScroll);
 
         spatialConsoleRoot.SetActive(false);
         spatialConsoleOpen = false;
@@ -507,6 +510,84 @@ public sealed class IncidentAppUI : MonoBehaviour
         return text;
     }
 
+    static Text AddScrollableLayoutText(Transform parent, string name, string value, int fontSize, Color color,
+        float height, out ScrollRect scroll)
+    {
+        var root = MakeRect(name, parent);
+        var layout = root.gameObject.AddComponent<LayoutElement>();
+        layout.preferredHeight = height;
+        layout.flexibleWidth = 1f;
+        layout.flexibleHeight = 0f;
+        return ConfigureScrollableText(root, value, fontSize, color, out scroll);
+    }
+
+    static Text AddAnchoredScrollableText(Transform parent, string name, string value, int fontSize, Color color,
+        Vector2 min, Vector2 max, out ScrollRect scroll)
+    {
+        var root = MakeRect(name, parent);
+        var rect = root.GetComponent<RectTransform>();
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return ConfigureScrollableText(root, value, fontSize, color, out scroll);
+    }
+
+    static Text ConfigureScrollableText(RectTransform root, string value, int fontSize, Color color, out ScrollRect scroll)
+    {
+        root.gameObject.AddComponent<Image>().color = new Color(0.035f, 0.055f, 0.065f, 0.86f);
+
+        var viewport = MakeRect("Viewport", root);
+        viewport.anchorMin = Vector2.zero;
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(7f, 5f);
+        viewport.offsetMax = new Vector2(-7f, -5f);
+        viewport.gameObject.AddComponent<Image>().color = Color.white;
+        viewport.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+
+        var content = MakeRect("Content", viewport);
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = Vector2.zero;
+        var text = content.gameObject.AddComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.text = value;
+        text.fontSize = fontSize;
+        text.color = color;
+        text.alignment = TextAnchor.UpperLeft;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.resizeTextForBestFit = false;
+        text.raycastTarget = false;
+        var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        scroll = root.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 24f;
+        return text;
+    }
+
+    void SetPlanText(string value)
+    {
+        if (planLabel == null)
+            return;
+
+        planLabel.text = value;
+        if (planScroll != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            planScroll.verticalNormalizedPosition = 1f;
+        }
+    }
+
     static Sprite GetControllerButtonSprite()
     {
         if (controllerButtonSprite != null)
@@ -566,7 +647,7 @@ public sealed class IncidentAppUI : MonoBehaviour
         var openedPrompt = pendingInteractionPrompt;
         pendingInteractionPrompt = null;
         if (!string.IsNullOrWhiteSpace(openedPrompt) && planLabel != null)
-            planLabel.text = "PUESTO ABIERTO\n" + openedPrompt;
+            SetPlanText("PUESTO ABIERTO\n" + openedPrompt);
         UpdateWorkflowHint();
     }
 
@@ -686,7 +767,7 @@ public sealed class IncidentAppUI : MonoBehaviour
             technicalAnalysisLabel.text = spatialMode3D
                 ? day.technicalAnalysis
                 : day.technicalAnalysis + "\n\n" + day.responseGuidance;
-        if (timerLabel != null) timerLabel.text = IncidentTimer.Format(day.elapsedMinutesFromFirstSignal);
+        if (timerLabel != null) timerLabel.text = IncidentTimer.Format(day.elapsedMinutesFromFirstSignal, day.elapsedTimeApproximate);
         if (evidenceLabel != null) evidenceLabel.text = "EVIDENCIA  /  " + day.evidenceLabel;
 
         var currentIndex = GetDayIndex(day);
@@ -751,7 +832,7 @@ public sealed class IncidentAppUI : MonoBehaviour
         UpdateWorkflowHint();
         var consequence = GetActionConsequence(day, index);
         if (planLabel != null)
-            planLabel.text = "CONSECUENCIA DE ESTA OPCIÓN\n" + consequence;
+            SetPlanText("CONSECUENCIA DE ESTA OPCIÓN\n" + consequence);
         PlayActionConsequence(GetDayIndex(day), index);
     }
 
@@ -770,18 +851,22 @@ public sealed class IncidentAppUI : MonoBehaviour
         for (var i = 0; i < days.Length; i++)
         {
             var day = days[i];
+            if (day == null)
+                continue;
+
             gameManager.SelectDay(day.id);
             statusLabel.text = (isDefense ? "DEFENSA · " : "ATAQUE 2016 · ") +
                                "SEÑAL " + (i + 1) + "/" + days.Length + " · " + day.headline;
             yield return new WaitForSeconds(Mathf.Max(1.6f, GetAnnouncementDuration(i)));
 
-            if (isDefense && day.id == "viernes" && actionPicker != null && actionPicker.IsCorrect(day))
+            if (isDefense && actionPicker != null && actionPicker.IsCorrect(day))
             {
                 if (defenseControl != null)
-                    defenseControl.TryFreezeFundsOnFriday(day, actionPicker);
-                statusLabel.text = "BLOQUEO TEMPRANO · órdenes retenidas antes de salir del banco.";
+                    defenseControl.TryApplyRecommendedResponse(day, actionPicker);
+                statusLabel.text = day.id == "viernes"
+                    ? "RESPUESTA RECOMENDADA · detener pagos pendientes y solicitar stop/recall; requiere acuse del receptor."
+                    : "CONTROL REGISTRADO · confirma su ejecución por el canal oficial del receptor.";
                 yield return new WaitForSeconds(1.6f);
-                break;
             }
         }
 
@@ -792,6 +877,10 @@ public sealed class IncidentAppUI : MonoBehaviour
 
     void SelectRole(int index)
     {
+        var day = gameManager != null ? gameManager.CurrentDay : null;
+        if (day == null || day.roleChoices == null || index < 0 || index >= day.roleChoices.Length)
+            return;
+
         if (selectedAction < 0)
         {
             if (statusLabel != null)
@@ -825,27 +914,73 @@ public sealed class IncidentAppUI : MonoBehaviour
     void SaveDecision()
     {
         var day = gameManager != null ? gameManager.CurrentDay : null;
-        if (day == null || actionPicker == null || selectedAction < 0 || selectedRole < 0)
+        if (day == null || actionPicker == null || day.actionChoices == null || day.roleChoices == null ||
+            selectedAction < 0 || selectedAction >= day.actionChoices.Length ||
+            selectedRole < 0 || selectedRole >= day.roleChoices.Length)
         {
             statusLabel.text = "Selecciona una acción y un responsable antes de guardar.";
             return;
         }
 
+        if (gameManager.mode == SimMode.Defensa)
+        {
+            var dayIndex = GetDayIndex(day);
+            var correctPrefix = actionPicker.GetCorrectPrefixLength(gameManager.data);
+            if (dayIndex > correctPrefix)
+            {
+                var nextDay = correctPrefix < gameManager.data.days.Length ? gameManager.data.days[correctPrefix] : null;
+                statusLabel.text = nextDay != null
+                    ? "ORDEN DE RESPUESTA · Completa primero " + nextDay.dayLabel + " y luego vuelve a este hito."
+                    : "PLAN COMPLETO · Revisa el resultado generado.";
+                return;
+            }
+
+            var previous = actionPicker.GetChoice(day.id);
+            var revisingCompletedStep = dayIndex < correctPrefix && previous != null &&
+                (previous.actionIndex != selectedAction || previous.roleIndex != selectedRole);
+            if (revisingCompletedStep)
+            {
+                actionPicker.ClearChoicesFrom(gameManager.data, dayIndex + 1);
+                gameManager.ClearDefenseProgressFrom(gameManager.data, dayIndex + 1);
+            }
+        }
+
         actionPicker.SaveChoice(day.id, selectedAction, selectedRole);
-        var frozen = defenseControl != null && defenseControl.TryFreezeFundsOnFriday(day, actionPicker);
         var actionCorrect = selectedAction == day.recommendedActionIndex;
         var roleCorrect = selectedRole == day.recommendedRoleIndex;
-        var correctness = actionCorrect && roleCorrect
-            ? "RESPUESTA CORRECTA"
-            : (actionCorrect ? "ACCIÓN ADECUADA; CAMBIA EL RESPONSABLE" : "DECISIÓN REGISTRADA; REVISA EL RIESGO");
-        statusLabel.text = frozen
-            ? "✓ DEFENSA APLICADA: las órdenes quedan retenidas desde el viernes. Usa L1/R1 para seguir."
-            : "✓ " + correctness + ". Usa L1/R1 para revisar la siguiente señal.";
+        var decisionCorrect = actionCorrect && roleCorrect;
+        if (gameManager.mode == SimMode.Defensa)
+        {
+            if (decisionCorrect && defenseControl != null)
+                defenseControl.TryApplyRecommendedResponse(day, actionPicker);
+            else
+                gameManager.RemoveDefense("respuesta_" + day.id);
+        }
+
+        if (gameManager.mode == SimMode.Ataque)
+        {
+            statusLabel.text = decisionCorrect
+                ? "ANÁLISIS REGISTRADO · Coincide con la respuesta sugerida; el modo histórico no ejecuta controles ni cambia el resultado."
+                : actionCorrect
+                    ? "ANÁLISIS REGISTRADO · La acción es adecuada, pero asigna el responsable recomendado."
+                    : "ANÁLISIS REGISTRADO · Revisa el riesgo; esta elección no altera la cronología histórica.";
+        }
+        else
+        {
+            statusLabel.text = decisionCorrect
+                ? "CONTROL INTERNO REGISTRADO · Detener o verificar pagos requiere acuse del banco receptor. Usa L1/R1 para continuar."
+                : actionCorrect
+                    ? "ACCIÓN ADECUADA · Asigna el responsable recomendado y registra de nuevo."
+                    : "DECISIÓN REGISTRADA · Revisa la consecuencia y el riesgo indicado.";
+        }
         var result = actionCorrect
             ? (roleCorrect ? "El paso recomendado queda asignado al equipo correcto." : "La acción es adecuada, pero el responsable no coincide con el expediente.")
             : "Esta opción aumenta el riesgo descrito; compara su consecuencia con la opción sugerida.";
         if (planLabel != null)
-            planLabel.text = "RESULTADO DE TU DECISIÓN\n" + GetActionConsequence(day, selectedAction) + "\n\n" + result;
+            SetPlanText("RESULTADO DE TU DECISIÓN\n" + GetActionConsequence(day, selectedAction) + "\n\n" + result +
+                        (gameManager.mode == SimMode.Ataque
+                            ? "\n\nEl modo Ataque conserva los hechos históricos; esta respuesta se evalúa, no se aplica."
+                            : "\n\nLa simulación registra el plan interno; la congelación o devolución necesita confirmación externa."));
         RefreshChoiceColors();
         UpdateMetrics();
     }
@@ -855,9 +990,9 @@ public sealed class IncidentAppUI : MonoBehaviour
         if (planBuilder == null || gameManager == null)
             return;
 
-        var summary = planBuilder.BuildSummary(gameManager.data);
-        var outcome = gameManager.EndScenario(actionPicker);
-        planLabel.text = summary + "\n\n" + outcome;
+        var summary = planBuilder.BuildSummary(gameManager.data, gameManager.mode);
+        var outcome = gameManager.BuildOutcomeDetails(actionPicker);
+        SetPlanText(summary + "\n\n" + outcome);
     }
 
     void InitializeAudio()
@@ -1004,12 +1139,40 @@ public sealed class IncidentAppUI : MonoBehaviour
 
     void SetMode(SimMode mode)
     {
+        if (gameManager == null || gameManager.mode == mode)
+            return;
+
+        if (replayRoutine != null)
+        {
+            StopCoroutine(replayRoutine);
+            replayRoutine = null;
+            if (replayButton != null)
+                replayButton.interactable = true;
+        }
+        if (announcementRoutine != null)
+        {
+            StopCoroutine(announcementRoutine);
+            announcementRoutine = null;
+        }
+        if (announcementSource != null)
+            announcementSource.Stop();
+
+        if (actionPicker != null)
+            actionPicker.ClearChoices();
         gameManager.SetMode(mode);
+        lastAnnouncedDayId = null;
+        if (gameManager.data != null && gameManager.data.days != null && gameManager.data.days.Length > 0 &&
+            gameManager.data.days[0] != null)
+            gameManager.SelectDay(gameManager.data.days[0].id);
+
         UpdateModeButtons();
-        statusLabel.text = mode == SimMode.Ataque
-            ? "Modo ataque: reproduce la respuesta tardía del caso de 2016."
-            : "Modo defensa: aplica el bloqueo solo si el plan del viernes es correcto.";
+            statusLabel.text = mode == SimMode.Ataque
+            ? "ATAQUE 2016 · cronología fija. Tus decisiones se evalúan, pero no cambian la historia. Las respuestas se reiniciaron."
+            : "DEFENSA · ejercicio contrafactual. Registra los hitos en orden cronológico; confirma cada control con acuse del receptor. Las respuestas se reiniciaron.";
+        if (planLabel != null)
+            SetPlanText("Revisa los hitos en orden. El sábado ocurre aproximadamente al mediodía; el lunes no tiene hora precisada.");
         UpdateSpatialHud();
+        UpdateMetrics();
     }
 
     void UpdateModeButtons()

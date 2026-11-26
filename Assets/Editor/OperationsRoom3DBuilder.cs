@@ -71,9 +71,9 @@ public static class OperationsRoom3DBuilder
         var stations = new[]
         {
             new StationSpec("VIE 05 · 08:45", "IMPRESORA SWIFT APAGADA", "SEÑAL SIN ESCALAR", new Vector3(-4.35f, 0f, 2.10f), red, 0),
-            new StationSpec("SÁB 06 · HORA NO INDICADA", "ARCHIVO FALTANTE O CAMBIADO", "INTEGRIDAD DE ARCHIVOS", new Vector3(-1.45f, 0f, 1.40f), amber, 1),
-            new StationSpec("LUN 08 · FERIADO", "SOLICITUD SIN ACUSE", "CONFIRMACIÓN PENDIENTE", new Vector3(1.45f, 0f, 1.40f), blue, 2),
-            new StationSpec("MAR 09 · 09:11", "LECTURA TARDÍA", "FONDOS EN MOVIMIENTO", new Vector3(4.35f, 0f, 2.10f), red, 3)
+            new StationSpec("SÁB 06 · APROX. MEDIODÍA", "ARCHIVO FALTANTE O CAMBIADO", "ORDENES SIN ACUSE", new Vector3(-1.45f, 0f, 1.40f), amber, 1),
+            new StationSpec("LUN 08 · HORA NO INDICADA", "SOLICITUD SIN ACUSE", "CONFIRMACIÓN PENDIENTE", new Vector3(1.45f, 0f, 1.40f), blue, 2),
+            new StationSpec("MAR 09 · 09:11", "SOLICITUD LEÍDA", "BLOQUEO POR CONFIRMAR", new Vector3(4.35f, 0f, 2.10f), red, 3)
         };
 
         for (var i = 0; i < stations.Length; i++)
@@ -204,8 +204,8 @@ public static class OperationsRoom3DBuilder
 
         CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_I", new Vector3(-4.75f, 2.94f, 4.89f), new Vector3(1.15f, 1.0f, 0.16f), darkSteel);
         CreatePrimitive(parent, PrimitiveType.Cube, "Panel_Evidencia_D", new Vector3(4.75f, 2.94f, 4.89f), new Vector3(1.15f, 1.0f, 0.16f), darkSteel);
-        AddText(parent, "36\nÓRDENES", new Vector3(-4.75f, 3.05f, 4.78f), 0.045f, new Color(0.96f, 0.77f, 0.36f), 46);
-        AddText(parent, "US$66M\nPÉRDIDA FINAL", new Vector3(4.75f, 3.05f, 4.78f), 0.036f, new Color(1f, 0.42f, 0.34f), 43);
+        AddText(parent, "4 PAGOS\nUS$81,01 M", new Vector3(-4.75f, 3.05f, 4.78f), 0.040f, new Color(0.96f, 0.77f, 0.36f), 46);
+        AddText(parent, "CORTE 2026\nUS$66,4 M PEND.", new Vector3(4.75f, 3.05f, 4.78f), 0.034f, new Color(1f, 0.42f, 0.34f), 43);
     }
 
     static void BuildServerRacks(Transform parent)
