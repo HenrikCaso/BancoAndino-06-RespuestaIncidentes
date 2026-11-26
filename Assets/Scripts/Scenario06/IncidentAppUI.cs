@@ -45,6 +45,7 @@ public sealed class IncidentAppUI : MonoBehaviour
     Coroutine replayRoutine;
     bool spatialConsoleOpen;
     int focusedWorkstationIndex = -1;
+    string pendingInteractionPrompt;
     static Sprite controllerButtonSprite;
 
     static readonly Color Dark = new Color(0.035f, 0.055f, 0.075f, 0.98f);
@@ -509,7 +510,15 @@ public sealed class IncidentAppUI : MonoBehaviour
 
     void SwitchExperience()
     {
-        SceneManager.LoadScene(spatialMode3D ? "RespuestaARScene" : "CentroOperaciones3D");
+        var destinationScene = spatialMode3D ? "RespuestaARScene" : "CentroOperaciones3D";
+        if (!Application.CanStreamedLevelBeLoaded(destinationScene))
+        {
+            if (statusLabel != null)
+                statusLabel.text = "La escena AR no está incluida en esta versión 3D del proyecto.";
+            return;
+        }
+
+        SceneManager.LoadScene(destinationScene);
     }
 
     void OpenSpatialConsole()
@@ -529,6 +538,9 @@ public sealed class IncidentAppUI : MonoBehaviour
             spatialControlsRoot.SetActive(false);
         if (hudStatusLabel != null)
             hudStatusLabel.text = "ESTACIÓN SOC ABIERTA · EXPEDIENTE 06";
+        if (!string.IsNullOrWhiteSpace(pendingInteractionPrompt) && statusLabel != null)
+            statusLabel.text = pendingInteractionPrompt;
+        pendingInteractionPrompt = null;
     }
 
     void CloseSpatialConsole()
@@ -546,16 +558,17 @@ public sealed class IncidentAppUI : MonoBehaviour
         UpdateSpatialHud();
     }
 
-    public void OpenWorkstationConsole(int incidentIndex)
+    public void OpenWorkstationConsole(int incidentIndex, string interactionPrompt = null)
     {
         if (!spatialMode3D || gameManager == null)
             return;
         if (incidentIndex >= 0)
             focusedWorkstationIndex = incidentIndex;
+        pendingInteractionPrompt = interactionPrompt;
         OpenSpatialConsole();
     }
 
-    public void SetFocusedWorkstation(int incidentIndex)
+    public void SetFocusedWorkstation(int incidentIndex, string interactionPrompt = null)
     {
         if (!spatialMode3D || spatialConsoleOpen)
             return;
@@ -566,7 +579,9 @@ public sealed class IncidentAppUI : MonoBehaviour
                         gameManager.data.days[incidentIndex] != null;
         if (hudInteractionLabel != null)
             hudInteractionLabel.text = hasTarget
-                ? "△ / E  ·  OPERAR PUESTO " + (incidentIndex + 1).ToString("00") + "  ·  " + gameManager.data.days[incidentIndex].headline.ToUpperInvariant()
+                ? "△ / E  ·  " + (string.IsNullOrWhiteSpace(interactionPrompt)
+                    ? "ABRIR PUESTO " + (incidentIndex + 1).ToString("00") + "  ·  " + gameManager.data.days[incidentIndex].headline
+                    : interactionPrompt).ToUpperInvariant()
                 : "";
         if (aimReticle != null)
             aimReticle.color = hasTarget ? new Color(0.30f, 1f, 0.68f, 0.95f) : new Color(0.84f, 0.92f, 0.94f, 0.58f);

@@ -14,6 +14,8 @@ public sealed class ActionPicker : MonoBehaviour
 {
     [SerializeField] List<IncidentChoice> choices = new List<IncidentChoice>();
 
+    public event Action ChoiceChanged;
+
     public IncidentChoice GetChoice(string dayId)
     {
         return choices.Find(choice => string.Equals(choice.dayId, dayId, StringComparison.OrdinalIgnoreCase));
@@ -33,6 +35,7 @@ public sealed class ActionPicker : MonoBehaviour
 
         choice.actionIndex = actionIndex;
         choice.roleIndex = roleIndex;
+        ChoiceChanged?.Invoke();
     }
 
     public bool IsCorrect(IncidentDayData day)

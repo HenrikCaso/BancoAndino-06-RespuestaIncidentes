@@ -42,6 +42,9 @@ public sealed class OperationsRoomWalkController : MonoBehaviour
         ReadKeyboard();
         if (IncidentAppUI.SpatialConsoleIsOpen)
             return;
+        ReadGamepad();
+        if (IncidentAppUI.SpatialConsoleIsOpen)
+            return;
         ReadJoystick();
         ReadMouseLook();
         ReadTouchLook();
@@ -66,12 +69,34 @@ public sealed class OperationsRoomWalkController : MonoBehaviour
             Move(move, walkSpeed * Time.deltaTime);
 
         if (keyboard.eKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
-        {
-            if (focusedScreen != null)
-                focusedScreen.Interact();
-            else if (IncidentAppUI.SpatialInstance != null)
-                IncidentAppUI.SpatialInstance.OpenWorkstationConsole(-1);
-        }
+            InteractFocusedTarget();
+    }
+
+    void ReadGamepad()
+    {
+        var gamepad = Gamepad.current;
+        if (gamepad == null)
+            return;
+
+        var move = gamepad.leftStick.ReadValue();
+        if (move.sqrMagnitude > 0.01f)
+            Move(move, walkSpeed * Time.deltaTime);
+
+        var look = gamepad.rightStick.ReadValue();
+        if (look.sqrMagnitude > 0.01f)
+            Rotate(look * (300f * Time.deltaTime));
+
+        // North is Triangle on PlayStation controllers; South (Cross) is an alternate confirm.
+        if (gamepad.buttonNorth.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)
+            InteractFocusedTarget();
+    }
+
+    void InteractFocusedTarget()
+    {
+        if (focusedScreen != null)
+            focusedScreen.Interact();
+        else if (IncidentAppUI.SpatialInstance != null)
+            IncidentAppUI.SpatialInstance.OpenWorkstationConsole(-1);
     }
 
     void ReadJoystick()
@@ -133,7 +158,13 @@ public sealed class OperationsRoomWalkController : MonoBehaviour
             nextTarget = hit.collider.GetComponentInParent<IncidentWorkstationScreen>();
 
         if (focusedScreen == nextTarget)
+        {
+            if (IncidentAppUI.SpatialInstance != null)
+                IncidentAppUI.SpatialInstance.SetFocusedWorkstation(
+                    focusedScreen != null ? focusedScreen.incidentIndex : -1,
+                    focusedScreen != null ? focusedScreen.interactionPrompt : null);
             return;
+        }
 
         if (focusedScreen != null)
             focusedScreen.SetFocused(false);
@@ -141,7 +172,9 @@ public sealed class OperationsRoomWalkController : MonoBehaviour
         if (focusedScreen != null)
             focusedScreen.SetFocused(true);
         if (IncidentAppUI.SpatialInstance != null)
-            IncidentAppUI.SpatialInstance.SetFocusedWorkstation(focusedScreen != null ? focusedScreen.incidentIndex : -1);
+            IncidentAppUI.SpatialInstance.SetFocusedWorkstation(
+                focusedScreen != null ? focusedScreen.incidentIndex : -1,
+                focusedScreen != null ? focusedScreen.interactionPrompt : null);
     }
 
     void ReadInteractionInput()

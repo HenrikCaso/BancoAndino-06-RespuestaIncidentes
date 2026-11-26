@@ -4,8 +4,10 @@ using UnityEngine;
 public sealed class OperationsRoomDisplay : MonoBehaviour
 {
     public GameManager gameManager;
+    public ActionPicker actionPicker;
     public Renderer[] stationScreens = new Renderer[4];
     public TextMesh[] stationTextDisplays = new TextMesh[4];
+    public Renderer[] stationIndicators = new Renderer[4];
     public Renderer modeBeacon;
     public TextMesh wallDisplay;
     public Color[] eventColors =
@@ -26,8 +28,12 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
         if (gameManager == null)
             return;
 
+        if (actionPicker == null)
+            actionPicker = FindFirstObjectByType<ActionPicker>();
         gameManager.DaySelected += OnDaySelected;
         gameManager.StateChanged += RefreshDisplay;
+        if (actionPicker != null)
+            actionPicker.ChoiceChanged += RefreshDisplay;
         RefreshDisplay();
     }
 
@@ -37,6 +43,8 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
             return;
         gameManager.DaySelected -= OnDaySelected;
         gameManager.StateChanged -= RefreshDisplay;
+        if (actionPicker != null)
+            actionPicker.ChoiceChanged -= RefreshDisplay;
     }
 
     void OnDaySelected(IncidentDayData _)
@@ -65,19 +73,33 @@ public sealed class OperationsRoomDisplay : MonoBehaviour
 
         for (var i = 0; i < stationScreens.Length; i++)
         {
+            var stationDay = gameManager.data != null && gameManager.data.days != null && i < gameManager.data.days.Length
+                ? gameManager.data.days[i]
+                : null;
+            var completedCorrectly = stationDay != null && actionPicker != null && actionPicker.IsCorrect(stationDay);
+            var stationColor = completedCorrectly && gameManager.mode == SimMode.Defensa
+                ? DefenseGreen
+                : eventColors[i % eventColors.Length];
             var renderer = stationScreens[i];
-            if (renderer == null)
-                continue;
-            SetScreenEmission(renderer, i == selectedIndex ? eventColors[i % eventColors.Length] : Idle,
-                i == selectedIndex ? 0.12f : 0.012f);
+            if (renderer != null)
+                SetScreenEmission(renderer, completedCorrectly && gameManager.mode == SimMode.Defensa
+                    ? stationColor
+                    : (i == selectedIndex ? stationColor : Idle),
+                    completedCorrectly && gameManager.mode == SimMode.Defensa ? 0.28f : (i == selectedIndex ? 0.12f : 0.012f));
 
             if (stationTextDisplays != null && i < stationTextDisplays.Length && stationTextDisplays[i] != null)
             {
-                stationTextDisplays[i].color = i == selectedIndex
-                    ? Color.Lerp(eventColors[i % eventColors.Length], Color.white, 0.20f)
-                    : new Color(0.36f, 0.50f, 0.56f, 1f);
-                stationTextDisplays[i].fontStyle = i == selectedIndex ? FontStyle.Bold : FontStyle.Normal;
+                stationTextDisplays[i].color = completedCorrectly && gameManager.mode == SimMode.Defensa
+                    ? DefenseGreen
+                    : (i == selectedIndex
+                    ? Color.Lerp(stationColor, Color.white, 0.20f)
+                    : new Color(0.36f, 0.50f, 0.56f, 1f));
+                stationTextDisplays[i].fontStyle = i == selectedIndex || completedCorrectly ? FontStyle.Bold : FontStyle.Normal;
             }
+
+            if (stationIndicators != null && i < stationIndicators.Length && stationIndicators[i] != null)
+                SetEmission(stationIndicators[i], completedCorrectly ? DefenseGreen : eventColors[i % eventColors.Length],
+                    completedCorrectly ? 0.85f : 0.20f);
         }
 
         if (modeBeacon != null)

@@ -9,8 +9,9 @@
 .idea/
 *.csproj
 *.sln
-
-# Local Vuforia configuration and generated delivery folders
+.utmp/
+Assets/.Aura/
 Assets/Resources/VuforiaConfiguration.asset
-Deliverables/
+Assets/Editor/Migration/com.ptc.vuforia.engine-11.4.4.tgz
+Packages/com.ptc.vuforia.engine-11.4.4.tgz
 

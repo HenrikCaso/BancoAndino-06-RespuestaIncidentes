@@ -1,20 +1,33 @@
-# Banco Andino · Escenario 06: Respuesta a incidentes
+# Banco Andino · Respuesta a incidentes (Escenario 06)
 
-Proyecto académico de Unity 6 para practicar respuesta a incidentes en una sala SOC 3D. La simulación presenta cuatro señales del caso de Bangladesh de febrero de 2016 en un banco ficticio: impresora SWIFT apagada, archivo faltante o cambiado, congelamiento sin acuse y lectura tardía de la orden.
+Proyecto académico en Unity 6: explora un centro de operaciones de seguridad (SOC) y practica cómo responder a cuatro señales relacionadas con el caso de Bangladesh de febrero de 2016. El banco, las personas y las pantallas son ficticios.
 
-## Abrir y jugar
+## Abrir el proyecto
 
-1. Abre esta carpeta con Unity **6000.1.17f1**.
-2. Abre `Assets/Scenes/CentroOperaciones3D.unity` y pulsa **Play**.
-3. Recorre la sala, apunta al monitor de una estación y abre el expediente para revisar la cronología, las evidencias y el análisis. Elige una acción y un responsable para guardar una decisión.
+1. Clona o descarga este repositorio.
+2. En Unity Hub, agrega la carpeta como proyecto y ábrela con **Unity 6000.1.17f1**.
+3. Abre `Assets/Scenes/CentroOperaciones3D.unity` y pulsa **Play**. Unity resolverá los paquetes del proyecto; necesita conexión durante la primera apertura.
+4. Acércate a una estación, mira su monitor u objeto de evidencia y pulsa **E** (PC) o **△** (mando). Revisa la señal en la consola SOC, selecciona una respuesta y un responsable, y guarda la decisión.
 
-### Controles
+## Simulación
 
-- **PC:** WASD/flechas para caminar; botón derecho + arrastre para mirar; mira un monitor y pulsa **E** o haz clic. **Esc** cierra; **Tab** alterna Ataque/Defensa; **←/→** cambia el hito; **Enter** registra.
-- **Android:** joystick izquierdo para caminar; arrastra la zona derecha para mirar; mira un monitor y pulsa **△**. **○** cierra; **×** registra; **□** alterna Ataque/Defensa; **L1/R1** cambia el hito.
+- Sala SOC 3D con cuatro estaciones, monitores, servidores, sillas ergonómicas, impresora y evidencias del caso.
+- Modo **Ataque 2016** para revisar la secuencia histórica y modo **Con defensa** para practicar una respuesta temprana.
+- Cronología, análisis técnico, selección de acciones y responsables, registro de decisiones, plan de respuesta y reproducción de la secuencia.
+- Texto espacial con prueba de profundidad: el contenido de los monitores queda tapado por la carcasa cuando se mira desde atrás.
+- Modelos CC0 de monitor, silla e impresora. Créditos y licencias: [ASSETS_LICENSES.md](Assets/Models/CC0/ASSETS_LICENSES.md).
 
-## Alcance y dependencias
+## Controles
 
-Este repositorio público contiene el escenario 3D y su código. No incluye el SDK ni la escena AR de Vuforia, ni la clave de licencia. Para recuperar AR, instala Vuforia Engine 11.4.4 desde el portal oficial con tu propia cuenta y clave.
+- **PC:** WASD o flechas para moverte; botón derecho del ratón + arrastre para mirar; apunta al elemento y pulsa **E** o haz clic. **Esc** cierra la consola, **Tab** cambia Ataque/Defensa, **←/→** cambia la señal y **Enter** guarda.
+- **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** o **×** para interactuar.
+- **Android:** joystick táctil izquierdo para caminar y arrastra la zona derecha para mirar; usa los botones en pantalla para abrir, guardar, cambiar de modo y señal.
 
-El APK Android se entrega por separado junto con el avance. Esta simulación es educativa y ficticia: no ejecuta malware, no accede a cuentas bancarias ni envía órdenes reales.
+## Alcance
+
+Este repositorio publica la versión **3D**. El paquete y la escena AR de Vuforia no se distribuyen aquí; por eso el botón de AR informa cuando no está disponible. La simulación es educativa: no ejecuta malware, no se conecta a SWIFT ni a bancos reales, y no envía órdenes.
+
+## Recursos
+
+- Monitor, silla e impresora (CC0): [Tevy · Office Monitor](https://tevy.dev/models/desktop-monitor), [Office Chair](https://tevy.dev/models/office-chair), [Office Laser Printer](https://tevy.dev/models/office-laser-printer).
+- Guía detallada: [README_Escenario06.md](README_Escenario06.md).
