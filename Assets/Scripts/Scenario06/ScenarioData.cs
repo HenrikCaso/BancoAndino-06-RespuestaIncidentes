@@ -33,6 +33,7 @@ public sealed class IncidentDayData
     public string headline;
     [TextArea(2, 5)] public string narrative;
     [TextArea(2, 4)] public string technicalAnalysis;
+    [TextArea(2, 3)] public string responseGuidance;
     public string evidenceLabel;
     public string[] actionChoices = Array.Empty<string>();
     public string[] roleChoices = Array.Empty<string>();

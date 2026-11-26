@@ -21,6 +21,7 @@ public sealed class IncidentAppUI : MonoBehaviour
     Text headlineLabel;
     Text narrativeLabel;
     Text technicalAnalysisLabel;
+    Text guidanceLabel;
     Text timerLabel;
     Text progressLabel;
     Text statusLabel;
@@ -33,6 +34,8 @@ public sealed class IncidentAppUI : MonoBehaviour
     Button attackButton;
     Button defenseButton;
     Button replayButton;
+    Button listenStepButton;
+    Button soundToggleButton;
     Button openConsoleButton;
     GameObject spatialConsoleRoot;
     GameObject spatialControlsRoot;
@@ -43,7 +46,13 @@ public sealed class IncidentAppUI : MonoBehaviour
     int selectedAction = -1;
     int selectedRole = -1;
     Coroutine replayRoutine;
+    Coroutine announcementRoutine;
     bool spatialConsoleOpen;
+    bool soundEnabled = true;
+    string lastAnnouncedDayId;
+    AudioSource announcementSource;
+    AudioClip alarmClip;
+    readonly AudioClip[] guidanceClips = new AudioClip[4];
     int focusedWorkstationIndex = -1;
     string pendingInteractionPrompt;
     static Sprite controllerButtonSprite;
@@ -72,6 +81,7 @@ public sealed class IncidentAppUI : MonoBehaviour
         }
 
         EnsureEventSystem();
+        InitializeAudio();
         if (spatialMode3D)
         {
             SpatialInstance = this;
@@ -95,6 +105,10 @@ public sealed class IncidentAppUI : MonoBehaviour
         }
         if (SpatialInstance == this)
             SpatialInstance = null;
+        if (announcementRoutine != null)
+            StopCoroutine(announcementRoutine);
+        if (announcementSource != null)
+            announcementSource.Stop();
     }
 
     void Update()
@@ -183,6 +197,7 @@ public sealed class IncidentAppUI : MonoBehaviour
         narrativeLabel = AddText(panel, "Apunta la cámara a uno de los cuatro marcadores impresos para revisar las señales y armar la respuesta del BANCO ANDINO.", 15, Pale, 68, FontStyle.Normal);
         AddText(panel, "ANÁLISIS TÉCNICO", 15, Green, 20, FontStyle.Bold);
         technicalAnalysisLabel = AddText(panel, "El análisis técnico de la señal aparecerá aquí.", 14, Pale, 64, FontStyle.Normal);
+        guidanceLabel = null;
         timerLabel = AddText(panel, IncidentTimer.Format(0), 15, Green, 24, FontStyle.Bold);
 
         AddText(panel, "¿QUÉ ACCIÓN Y RESPONSABLE ASIGNAS?", 15, Green, 22, FontStyle.Bold);
@@ -310,9 +325,11 @@ public sealed class IncidentAppUI : MonoBehaviour
         MakeAnchoredPanel("Consola_BarraSuperior", panel.transform, new Vector2(0.018f, 0.92f), new Vector2(0.982f, 0.99f),
             new Color(0.07f, 0.105f, 0.13f, 1f));
         AddAnchoredText(panel.transform, "Consola_Titulo", "BANCO ANDINO  /  SOC 24/7  /  RESPUESTA A INCIDENTES",
-            26, Pale, new Vector2(0.035f, 0.934f), new Vector2(0.59f, 0.978f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
-        AddAnchoredText(panel.transform, "Consola_Clasificacion", "ENTORNO EDUCATIVO · DATOS FICTICIOS",
-            15, new Color(0.69f, 0.80f, 0.86f), new Vector2(0.60f, 0.934f), new Vector2(0.79f, 0.978f), TextAnchor.MiddleRight, FontStyle.Bold, false);
+            22, Pale, new Vector2(0.035f, 0.934f), new Vector2(0.50f, 0.978f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
+        AddAnchoredText(panel.transform, "Consola_Clasificacion", "SIMULACIÓN EDUCATIVA",
+            13, new Color(0.69f, 0.80f, 0.86f), new Vector2(0.51f, 0.934f), new Vector2(0.63f, 0.978f), TextAnchor.MiddleRight, FontStyle.Bold, false);
+        soundToggleButton = AddAnchoredButton(panel.transform, "Consola_Sonido", "SONIDO: ON",
+            new Vector2(0.64f, 0.935f), new Vector2(0.79f, 0.978f), ToggleSound, new Color(0.12f, 0.28f, 0.24f, 1f), 13);
         AddAnchoredButton(panel.transform, "Consola_AbreAR", "ABRIR AR", new Vector2(0.80f, 0.935f), new Vector2(0.90f, 0.978f),
             SwitchExperience, Blue, 15);
         AddAnchoredButton(panel.transform, "Consola_Cerrar", "CERRAR  ○", new Vector2(0.91f, 0.935f), new Vector2(0.975f, 0.978f),
@@ -354,7 +371,9 @@ public sealed class IncidentAppUI : MonoBehaviour
         AddAnchoredText(center.transform, "Expediente_AnalisisTitulo", "ANÁLISIS TÉCNICO / ACCIÓN RECOMENDADA",
             17, Green, new Vector2(0.04f, 0.415f), new Vector2(0.96f, 0.46f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
         technicalAnalysisLabel = AddAnchoredText(center.transform, "Expediente_Analisis", "El análisis técnico aparecerá aquí.",
-            17, Pale, new Vector2(0.04f, 0.165f), new Vector2(0.96f, 0.405f), TextAnchor.UpperLeft, FontStyle.Normal, true);
+            17, Pale, new Vector2(0.04f, 0.292f), new Vector2(0.96f, 0.405f), TextAnchor.UpperLeft, FontStyle.Normal, true);
+        guidanceLabel = AddAnchoredText(center.transform, "Expediente_GuiaPaso", "PASO 1/4 · Activa el plan y escala la señal al equipo de respuesta.",
+            16, new Color(0.48f, 0.94f, 0.69f), new Vector2(0.04f, 0.165f), new Vector2(0.96f, 0.282f), TextAnchor.MiddleLeft, FontStyle.Bold, true);
         timerLabel = AddAnchoredText(center.transform, "Expediente_Tiempo", IncidentTimer.Format(0),
             17, Green, new Vector2(0.04f, 0.095f), new Vector2(0.53f, 0.15f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
         AddAnchoredText(center.transform, "Expediente_Aviso", "No se ejecutan órdenes ni se accede a sistemas reales.",
@@ -390,8 +409,10 @@ public sealed class IncidentAppUI : MonoBehaviour
             new Vector2(0.04f, 0.385f), new Vector2(0.96f, 0.445f), SaveDecision, Green, 15);
         AddAnchoredButton(right.transform, "Respuesta_Plan", "GENERAR PLAN DE RESPUESTA",
             new Vector2(0.04f, 0.315f), new Vector2(0.96f, 0.375f), GeneratePlan, Blue, 14);
-        replayButton = AddAnchoredButton(right.transform, "Respuesta_Reproducir", "REPRODUCIR SECUENCIA",
-            new Vector2(0.04f, 0.245f), new Vector2(0.96f, 0.305f), ReplayIncident, new Color(0.43f, 0.19f, 0.21f, 1f), 14);
+        replayButton = AddAnchoredButton(right.transform, "Respuesta_Reproducir", "SECUENCIA",
+            new Vector2(0.04f, 0.245f), new Vector2(0.49f, 0.305f), ReplayIncident, new Color(0.43f, 0.19f, 0.21f, 1f), 13);
+        listenStepButton = AddAnchoredButton(right.transform, "Respuesta_GuiaSonora", "REPETIR ALERTA Y GUÍA",
+            new Vector2(0.51f, 0.245f), new Vector2(0.96f, 0.305f), ReplayCurrentGuidance, new Color(0.12f, 0.28f, 0.24f, 1f), 12);
         statusLabel = AddAnchoredText(right.transform, "Respuesta_Estado", "Seleccione una señal para revisar el expediente.",
             13, Pale, new Vector2(0.05f, 0.155f), new Vector2(0.95f, 0.23f), TextAnchor.MiddleLeft, FontStyle.Normal, true);
         planLabel = AddAnchoredText(right.transform, "Respuesta_PlanTexto", "El plan generado aparecerá aquí.",
@@ -655,16 +676,22 @@ public sealed class IncidentAppUI : MonoBehaviour
         if (dayLabel != null) dayLabel.text = day.dayLabel + "  ·  " + day.timestamp;
         if (headlineLabel != null) headlineLabel.text = day.headline;
         if (narrativeLabel != null) narrativeLabel.text = day.narrative;
-        if (technicalAnalysisLabel != null) technicalAnalysisLabel.text = day.technicalAnalysis;
+        if (technicalAnalysisLabel != null)
+            technicalAnalysisLabel.text = spatialMode3D
+                ? day.technicalAnalysis
+                : day.technicalAnalysis + "\n\n" + day.responseGuidance;
         if (timerLabel != null) timerLabel.text = IncidentTimer.Format(day.elapsedMinutesFromFirstSignal);
         if (evidenceLabel != null) evidenceLabel.text = "EVIDENCIA  /  " + day.evidenceLabel;
 
+        var currentIndex = GetDayIndex(day);
+        var stepGuidance = string.IsNullOrWhiteSpace(day.responseGuidance)
+            ? "PASO " + (currentIndex + 1) + "/" + gameManager.data.days.Length + " · Revisa la evidencia y asigna una respuesta."
+            : day.responseGuidance;
+        if (guidanceLabel != null)
+            guidanceLabel.text = stepGuidance;
+
         if (spatialMode3D)
         {
-            var currentIndex = 0;
-            for (var i = 0; i < gameManager.data.days.Length; i++)
-                if (gameManager.data.days[i] != null && gameManager.data.days[i].id == day.id)
-                    currentIndex = i;
             for (var i = 0; i < timelineButtons.Length; i++)
             {
                 if (timelineButtons[i] == null)
@@ -676,6 +703,8 @@ public sealed class IncidentAppUI : MonoBehaviour
             }
             UpdateSpatialHud();
         }
+
+        AnnounceSignal(day, currentIndex);
 
         for (var i = 0; i < actionButtons.Length; i++)
         {
@@ -728,7 +757,7 @@ public sealed class IncidentAppUI : MonoBehaviour
             gameManager.SelectDay(day.id);
             statusLabel.text = (isDefense ? "DEFENSA · " : "ATAQUE 2016 · ") +
                                "SEÑAL " + (i + 1) + "/" + days.Length + " · " + day.headline;
-            yield return new WaitForSeconds(1.6f);
+            yield return new WaitForSeconds(Mathf.Max(1.6f, GetAnnouncementDuration(i)));
 
             if (isDefense && day.id == "viernes" && actionPicker != null && actionPicker.IsCorrect(day))
             {
@@ -784,6 +813,109 @@ public sealed class IncidentAppUI : MonoBehaviour
         var summary = planBuilder.BuildSummary(gameManager.data);
         var outcome = gameManager.EndScenario(actionPicker);
         planLabel.text = summary + "\n\n" + outcome;
+    }
+
+    void InitializeAudio()
+    {
+        announcementSource = GetComponent<AudioSource>();
+        if (announcementSource == null)
+            announcementSource = gameObject.AddComponent<AudioSource>();
+        announcementSource.playOnAwake = false;
+        announcementSource.loop = false;
+        announcementSource.spatialBlend = 0f;
+        announcementSource.volume = 0.9f;
+
+        alarmClip = Resources.Load<AudioClip>("Audio/Alerta_SOC");
+        for (var i = 0; i < guidanceClips.Length; i++)
+            guidanceClips[i] = Resources.Load<AudioClip>("Audio/Guia_Paso_0" + (i + 1));
+    }
+
+    int GetDayIndex(IncidentDayData day)
+    {
+        if (gameManager == null || gameManager.data == null || gameManager.data.days == null)
+            return 0;
+        for (var i = 0; i < gameManager.data.days.Length; i++)
+            if (gameManager.data.days[i] != null && gameManager.data.days[i].id == day.id)
+                return i;
+        return 0;
+    }
+
+    float GetAnnouncementDuration(int index)
+    {
+        if (!soundEnabled)
+            return 1.6f;
+        var duration = alarmClip != null ? alarmClip.length + 0.18f : 0f;
+        if (index >= 0 && index < guidanceClips.Length && guidanceClips[index] != null)
+            duration += guidanceClips[index].length;
+        return duration + 0.25f;
+    }
+
+    void AnnounceSignal(IncidentDayData day, int index)
+    {
+        if (day == null || day.id == lastAnnouncedDayId)
+            return;
+        lastAnnouncedDayId = day.id;
+        if (!soundEnabled || announcementSource == null)
+            return;
+        PlayAnnouncement(index);
+    }
+
+    void PlayAnnouncement(int index)
+    {
+        if (announcementRoutine != null)
+            StopCoroutine(announcementRoutine);
+        announcementSource.Stop();
+        announcementRoutine = StartCoroutine(PlayAnnouncementRoutine(index));
+    }
+
+    IEnumerator PlayAnnouncementRoutine(int index)
+    {
+        if (alarmClip != null)
+        {
+            announcementSource.PlayOneShot(alarmClip, 0.78f);
+            yield return new WaitForSeconds(alarmClip.length + 0.18f);
+        }
+        if (soundEnabled && index >= 0 && index < guidanceClips.Length && guidanceClips[index] != null)
+        {
+            announcementSource.PlayOneShot(guidanceClips[index], 0.92f);
+            yield return new WaitForSeconds(guidanceClips[index].length);
+        }
+        announcementRoutine = null;
+    }
+
+    void ReplayCurrentGuidance()
+    {
+        if (gameManager == null || gameManager.CurrentDay == null)
+            return;
+        if (!soundEnabled)
+        {
+            if (statusLabel != null)
+                statusLabel.text = "Activa el sonido para escuchar la alerta y la guía.";
+            return;
+        }
+        PlayAnnouncement(GetDayIndex(gameManager.CurrentDay));
+        if (statusLabel != null)
+            statusLabel.text = "Reproduciendo la alerta y el paso recomendado.";
+    }
+
+    void ToggleSound()
+    {
+        soundEnabled = !soundEnabled;
+        if (!soundEnabled)
+        {
+            if (announcementRoutine != null)
+                StopCoroutine(announcementRoutine);
+            announcementRoutine = null;
+            if (announcementSource != null)
+                announcementSource.Stop();
+        }
+        if (soundToggleButton != null)
+        {
+            SetButtonText(soundToggleButton, soundEnabled ? "SONIDO: ON" : "SONIDO: OFF");
+            SetButtonColor(soundToggleButton, soundEnabled ? new Color(0.12f, 0.28f, 0.24f, 1f) : new Color(0.20f, 0.20f, 0.22f, 1f));
+        }
+        if (statusLabel != null)
+            statusLabel.text = soundEnabled ? "Alerta sonora y guía de voz activadas." : "Alerta sonora y guía de voz silenciadas.";
     }
 
     void SetMode(SimMode mode)

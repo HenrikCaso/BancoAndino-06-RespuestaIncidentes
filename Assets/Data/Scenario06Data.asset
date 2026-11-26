@@ -27,6 +27,7 @@ MonoBehaviour:
       la visibilidad de las \xF3rdenes. Correlaciona el journal SWIFT, la cola de
       impresi\xF3n y la conciliaci\xF3n bancaria; preserva registros y escala de
       inmediato."
+    responseGuidance: "PASO 1/4 \xB7 Activa el protocolo, conserva el registro de la impresora y escala la alerta al l\xEDder de respuesta."
     evidenceLabel: "Impresora sin confirmaciones impresas; primera se\xF1al ignorada."
     actionChoices:
     - "Activar el plan, retener \xF3rdenes SWIFT y avisar al equipo de respuesta."
@@ -50,6 +51,7 @@ MonoBehaviour:
       faltante o cambiado. A\xEDsla el equipo sin reiniciarlo; preserva registros
       y memoria, calcula hashes de la copia forense, compara con la imagen confiable
       y busca persistencia o movimiento lateral antes de restaurar."
+    responseGuidance: "PASO 2/4 \xB7 A\xEDsla el terminal SWIFT, preserva el archivo y los registros, y escala al SOC 24/7."
     evidenceLabel: "Mensaje de archivo faltante o cambiado; evidencia de manipulaci\xF3n."
     actionChoices:
     - "Preservar registros, aislar el terminal afectado y escalar como incidente
@@ -74,6 +76,7 @@ MonoBehaviour:
       haya recibido o ejecutado el bloqueo. Verifica destinatario y referencias de
       pago; llama al canal 24/7 previamente registrado, solicita confirmaci\xF3n
       formal y anota hora, interlocutor y n\xFAmero de caso."
+    responseGuidance: "PASO 3/4 \xB7 Verifica el congelamiento por un canal alterno, solicita acuse formal y avisa al l\xEDder de respuesta."
     evidenceLabel: "Solicitud de congelamiento pendiente; falta confirmaci\xF3n del
       receptor."
     actionChoices:
@@ -98,6 +101,7 @@ MonoBehaviour:
       de los fondos ya sali\xF3. Concilia cada mensaje SWIFT por referencia, monto
       y destino; solicita recall al corresponsal, mantiene alertas de cuentas receptoras
       y documenta la cadena de evidencia para Tesorer\xEDa y Cumplimiento."
+    responseGuidance: "PASO 4/4 \xB7 Confirma la hora del acuse, concilia las \xF3rdenes y notifica a Tesorer\xEDa y Cumplimiento."
     evidenceLabel: "Acuse tard\xEDo; las transferencias deben conciliarse y mantenerse
       retenidas."
     actionChoices:

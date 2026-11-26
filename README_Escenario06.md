@@ -1,6 +1,6 @@
 # Banco Andino · Escenario 06: Respuesta a incidentes
 
-Proyecto Unity 6 para practicar la respuesta a las señales del caso del Banco Central de Bangladesh de febrero de 2016, dentro de una simulación ficticia del BANCO ANDINO. La aplicación inicia en un centro SOC 3D explorable y conserva una escena complementaria de realidad aumentada.
+Proyecto Unity 6 para practicar la respuesta a las señales del caso del Banco Central de Bangladesh de febrero de 2016, dentro de una simulación ficticia del BANCO ANDINO. Esta publicación contiene la experiencia 3D del centro SOC; los nombres, la entidad y los datos de pantalla son ficticios.
 
 ## Abrir el proyecto
 
@@ -15,7 +15,8 @@ Proyecto Unity 6 para practicar la respuesta a las señales del caso del Banco C
 - **PC:** WASD o flechas para caminar; mantén pulsado el botón derecho del mouse y arrástralo para mirar. Apunta el centro de la vista a un monitor u objeto de evidencia y pulsa **E** o haz clic. **Esc** cierra la consola, **Tab** cambia el modo, **←/→** cambian la señal y **Enter** registra una decisión.
 - **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** (o **×**) para operar el elemento enfocado.
 - En la terminal elige una señal, selecciona una acción y un responsable, y pulsa **Registrar decisión**. **Generar plan** resume las decisiones; **Reproducir secuencia** recorre los hitos.
-- Usa **Abrir AR** para cambiar a la escena con marcadores.
+- Cada señal activa una alerta breve y una indicación hablada en español. El paso recomendado también aparece escrito en el expediente. Usa **Repetir alerta y guía** para oírlo otra vez y **Sonido: ON/OFF** para silenciar o activar el audio.
+- El botón **Abrir AR** informa que esa escena no forma parte de esta versión 3D.
 
 ## La sala SOC
 
@@ -26,15 +27,15 @@ Los cuatro hitos son: viernes 5 (impresora SWIFT apagada), sábado 6 (archivo fa
 ## Archivos importantes
 
 - Inicio 3D: `Assets/Scenes/CentroOperaciones3D.unity`.
-- Escena AR: `Assets/Scenes/RespuestaARScene.unity`.
 - Datos de escenario: `Assets/Data/Scenario06Data.asset`.
-- Marcadores AR: `Assets/Targets/Scenario06/`.
 - Lógica: `Assets/Scripts/Scenario06/`.
 - Constructores de escenas: `Assets/Editor/OperationsRoom3DBuilder.cs` y `Assets/Editor/Scenario06Builder.cs`.
 - Modelos externos CC0: `Assets/Models/CC0/ASSETS_LICENSES.md`.
 
-## Android y AR
+## Compilar el APK Android
 
-El APK se entrega junto a la carpeta del proyecto en `BancoAndino_06_CentroOperaciones_3D_AR.apk`. El proyecto conserva Vuforia Engine 11.4.4. La escena 3D funciona sin licencia de Vuforia; para escanear marcadores se necesita una clave Basic válida en **Window → Vuforia Configuration**. No subas esa clave a un repositorio público.
+En Unity, selecciona Android en **File → Build Profiles**. Después elige **Banco Andino → Escenario 06 → Compilar APK Android**. La versión resultante se guarda en `Builds/BancoAndino_06_RespuestaIncidentes.apk`.
+
+El APK incluye el espacio 3D, las cuatro señales, la alarma y la guía hablada. Se puede recorrer con teclado, mando o controles táctiles.
 
 La aplicación es didáctica: nombres y banco ficticios; no ejecuta malware, no accede a redes o cuentas bancarias y no envía órdenes reales.
