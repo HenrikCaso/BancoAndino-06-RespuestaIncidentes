@@ -16,6 +16,7 @@ Proyecto Unity 6 para practicar la respuesta a las señales del caso del Banco C
 - **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** (o **×**) para operar el elemento enfocado.
 - En la terminal elige una señal, selecciona una acción y un responsable, y pulsa **Registrar decisión**. **Generar plan** resume las decisiones; **Reproducir secuencia** recorre los hitos.
 - Cada señal activa una alerta breve y una indicación hablada en español. El paso recomendado también aparece escrito en el expediente. Usa **Repetir alerta y guía** para oírlo otra vez y **Sonido: ON/OFF** para silenciar o activar el audio.
+- Al abrir la consola, sigue el orden **① acción → ② responsable → ③ registrar decisión**. Las flechas muestran el siguiente paso y el color dorado marca la respuesta recomendada. Al elegir una acción, la voz explica qué efecto tendría y el texto queda visible; al registrarla se muestra si elegiste la acción y el responsable adecuados.
 - El botón **Abrir AR** informa que esa escena no forma parte de esta versión 3D.
 
 ## La sala SOC

@@ -15,6 +15,7 @@ Proyecto académico en Unity 6: explora un centro de operaciones de seguridad (S
 - Modo **Ataque 2016** para revisar la secuencia histórica y modo **Con defensa** para practicar una respuesta temprana.
 - Cronología, análisis técnico, selección de acciones y responsables, registro de decisiones, plan de respuesta y reproducción de la secuencia.
 - Alerta sonora y guía de voz en español para los cuatro pasos; la consola permite repetir la guía o silenciarla.
+- Guía interactiva con pasos numerados, flechas y resaltado de la acción recomendada; al elegir una opción, la voz explica su consecuencia antes de guardar.
 - Texto espacial con prueba de profundidad: el contenido de los monitores queda tapado por la carcasa cuando se mira desde atrás.
 - Modelos CC0 de monitor, silla e impresora. Créditos y licencias: [ASSETS_LICENSES.md](Assets/Models/CC0/ASSETS_LICENSES.md).
 
@@ -24,6 +25,7 @@ Proyecto académico en Unity 6: explora un centro de operaciones de seguridad (S
 - **Mando PlayStation:** stick izquierdo para caminar, stick derecho para mirar, **△** o **×** para interactuar.
 - **Android:** joystick táctil izquierdo para caminar y arrastra la zona derecha para mirar; usa los botones en pantalla para abrir, guardar, cambiar de modo y señal.
 - En la consola SOC, lee el paso recomendado; **REPETIR ALERTA Y GUÍA** lo vuelve a narrar y **SONIDO: ON/OFF** activa o silencia el audio.
+- Sigue la flecha: elige una acción, asigna a la persona responsable y registra la decisión. La consola muestra y narra el efecto esperado de cada alternativa.
 
 ## Generar el APK
 

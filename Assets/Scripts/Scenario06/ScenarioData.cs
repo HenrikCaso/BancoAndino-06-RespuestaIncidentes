@@ -36,6 +36,7 @@ public sealed class IncidentDayData
     [TextArea(2, 3)] public string responseGuidance;
     public string evidenceLabel;
     public string[] actionChoices = Array.Empty<string>();
+    [TextArea(2, 4)] public string[] actionConsequences = Array.Empty<string>();
     public string[] roleChoices = Array.Empty<string>();
     public int recommendedActionIndex;
     public int recommendedRoleIndex;

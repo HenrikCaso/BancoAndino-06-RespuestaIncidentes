@@ -33,6 +33,10 @@ MonoBehaviour:
     - "Activar el plan, retener \xF3rdenes SWIFT y avisar al equipo de respuesta."
     - "Esperar al siguiente d\xEDa h\xE1bil para revisar la impresora."
     - "Tratarlo como una aver\xEDa com\xFAn y reiniciar el equipo."
+    actionConsequences:
+    - "Activas al equipo de respuesta y detienes nuevas \xF3rdenes de pago mientras revisas los registros. En modo Defensa, elegirlo el viernes congela los fondos temprano."
+    - "Esperas hasta el siguiente d\xEDa h\xE1bil. Sin comprobantes de la impresora, cuesta revisar pagos; durante el fin de semana el dinero podr\xEDa seguir saliendo."
+    - "Reiniciar no elimina al atacante y podr\xEDa borrar rastros. La alerta no llega al equipo de seguridad, as\xED que el bloqueo tarda."
     roleChoices:
     - SOC 24/7
     - "L\xEDder de respuesta"
@@ -58,6 +62,10 @@ MonoBehaviour:
       cr\xEDtico."
     - Borrar archivos temporales y reintentar el inicio.
     - Dejar el equipo sin revisar hasta que vuelva el personal.
+    actionConsequences:
+    - "Desconectas de la red el terminal sin borrar sus datos. El equipo de seguridad conserva pruebas e investiga antes de restaurarlo."
+    - "Borrar archivos temporales elimina pistas; reiniciar podr\xEDa dejar que el programa malicioso vuelva a ejecutarse. No confirmas qu\xE9 archivo es confiable."
+    - "El terminal comprometido sigue conectado todo el fin de semana. El atacante podr\xEDa pasar a otros equipos y ser\xE1 m\xE1s dif\xEDcil detenerlo."
     roleChoices:
     - SOC 24/7
     - "L\xEDder de respuesta"
@@ -83,6 +91,10 @@ MonoBehaviour:
     - "Escalar por un canal alterno y confirmar recepci\xF3n con el banco corresponsal."
     - Enviar el correo y esperar a que termine el feriado.
     - "Cerrar la alerta porque el receptor est\xE1 fuera de oficina."
+    actionConsequences:
+    - "Llamas al n\xFAmero oficial ya registrado para confirmar que el banco intermediario recibi\xF3 y aplic\xF3 la solicitud. Anotas la hora y el n\xFAmero de caso."
+    - "Enviar el correo no prueba que el otro banco lo haya visto. No sabes si el dinero qued\xF3 bloqueado mientras esperas."
+    - "Al cerrar la alerta, nadie sigue el pago. El equipo podr\xEDa enterarse cuando ya sea tarde."
     roleChoices:
     - SOC 24/7
     - "L\xEDder de respuesta"
@@ -109,6 +121,10 @@ MonoBehaviour:
       y cumplimiento."
     - Reabrir las operaciones sin revisar las transferencias.
     - Archivar el caso sin comunicarlo a los responsables.
+    actionConsequences:
+    - "Comparas las transferencias con los registros y pides al banco intermediario intentar recuperar el dinero. Tesorer\xEDa y Cumplimiento reciben las pruebas."
+    - "Reabrir sin revisar puede permitir nuevos pagos y hace m\xE1s dif\xEDcil saber a d\xF3nde fue el dinero ya enviado."
+    - "Archivar sin avisar deja el dinero sin seguimiento y los responsables no tienen informaci\xF3n para actuar."
     roleChoices:
     - SOC 24/7
     - "L\xEDder de respuesta"

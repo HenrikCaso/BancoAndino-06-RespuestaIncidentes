@@ -36,6 +36,7 @@ public sealed class IncidentAppUI : MonoBehaviour
     Button replayButton;
     Button listenStepButton;
     Button soundToggleButton;
+    Button saveDecisionButton;
     Button openConsoleButton;
     GameObject spatialConsoleRoot;
     GameObject spatialControlsRoot;
@@ -53,6 +54,7 @@ public sealed class IncidentAppUI : MonoBehaviour
     AudioSource announcementSource;
     AudioClip alarmClip;
     readonly AudioClip[] guidanceClips = new AudioClip[4];
+    readonly AudioClip[,] consequenceClips = new AudioClip[4, 3];
     int focusedWorkstationIndex = -1;
     string pendingInteractionPrompt;
     static Sprite controllerButtonSprite;
@@ -385,8 +387,8 @@ public sealed class IncidentAppUI : MonoBehaviour
             new Vector2(0.04f, 0.84f), new Vector2(0.49f, 0.90f), () => SetMode(SimMode.Ataque), Red, 15);
         defenseButton = AddAnchoredButton(right.transform, "Respuesta_Defensa", "CON DEFENSA",
             new Vector2(0.51f, 0.84f), new Vector2(0.96f, 0.90f), () => SetMode(SimMode.Defensa), Green, 15);
-        AddAnchoredText(right.transform, "Respuesta_AccionTitulo", "ACCIÓN DEL EQUIPO",
-            15, Pale, new Vector2(0.04f, 0.785f), new Vector2(0.96f, 0.83f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
+        AddAnchoredText(right.transform, "Respuesta_AccionTitulo", "① ELIGE UNA ACCIÓN · DORADO = SUGERIDA",
+            13, Pale, new Vector2(0.04f, 0.785f), new Vector2(0.96f, 0.83f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
         for (var i = 0; i < actionButtons.Length; i++)
         {
             var actionIndex = i;
@@ -395,8 +397,8 @@ public sealed class IncidentAppUI : MonoBehaviour
                 new Vector2(0.04f, yTop - 0.055f), new Vector2(0.96f, yTop), () => SelectAction(actionIndex),
                 new Color(0.11f, 0.15f, 0.17f, 1f), 14);
         }
-        AddAnchoredText(right.transform, "Respuesta_RolTitulo", "RESPONSABLE",
-            15, Pale, new Vector2(0.04f, 0.575f), new Vector2(0.96f, 0.615f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
+        AddAnchoredText(right.transform, "Respuesta_RolTitulo", "② ELIGE QUIÉN SE HARÁ CARGO",
+            13, Pale, new Vector2(0.04f, 0.575f), new Vector2(0.96f, 0.615f), TextAnchor.MiddleLeft, FontStyle.Bold, false);
         roleButtons[0] = AddAnchoredButton(right.transform, "Respuesta_Rol_0", "SOC 24/7",
             new Vector2(0.04f, 0.515f), new Vector2(0.49f, 0.565f), () => SelectRole(0), new Color(0.11f, 0.15f, 0.17f, 1f), 13);
         roleButtons[1] = AddAnchoredButton(right.transform, "Respuesta_Rol_1", "Líder de respuesta",
@@ -405,16 +407,18 @@ public sealed class IncidentAppUI : MonoBehaviour
             new Vector2(0.04f, 0.455f), new Vector2(0.49f, 0.505f), () => SelectRole(2), new Color(0.11f, 0.15f, 0.17f, 1f), 13);
         roleButtons[3] = AddAnchoredButton(right.transform, "Respuesta_Rol_3", "Tesorería / Cumplimiento",
             new Vector2(0.51f, 0.455f), new Vector2(0.96f, 0.505f), () => SelectRole(3), new Color(0.11f, 0.15f, 0.17f, 1f), 12);
-        AddAnchoredButton(right.transform, "Respuesta_Guardar", "×  REGISTRAR DECISIÓN",
-            new Vector2(0.04f, 0.385f), new Vector2(0.96f, 0.445f), SaveDecision, Green, 15);
+        saveDecisionButton = AddAnchoredButton(right.transform, "Respuesta_Guardar", "➜ ③ REGISTRAR DECISIÓN",
+            new Vector2(0.04f, 0.385f), new Vector2(0.96f, 0.445f), SaveDecision, new Color(0.16f, 0.22f, 0.20f, 1f), 15);
         AddAnchoredButton(right.transform, "Respuesta_Plan", "GENERAR PLAN DE RESPUESTA",
             new Vector2(0.04f, 0.315f), new Vector2(0.96f, 0.375f), GeneratePlan, Blue, 14);
         replayButton = AddAnchoredButton(right.transform, "Respuesta_Reproducir", "SECUENCIA",
             new Vector2(0.04f, 0.245f), new Vector2(0.49f, 0.305f), ReplayIncident, new Color(0.43f, 0.19f, 0.21f, 1f), 13);
         listenStepButton = AddAnchoredButton(right.transform, "Respuesta_GuiaSonora", "REPETIR ALERTA Y GUÍA",
             new Vector2(0.51f, 0.245f), new Vector2(0.96f, 0.305f), ReplayCurrentGuidance, new Color(0.12f, 0.28f, 0.24f, 1f), 12);
-        statusLabel = AddAnchoredText(right.transform, "Respuesta_Estado", "Seleccione una señal para revisar el expediente.",
-            13, Pale, new Vector2(0.05f, 0.155f), new Vector2(0.95f, 0.23f), TextAnchor.MiddleLeft, FontStyle.Normal, true);
+        MakeAnchoredPanel("Respuesta_GuiaInteractiva", right.transform, new Vector2(0.035f, 0.145f), new Vector2(0.965f, 0.235f),
+            new Color(0.075f, 0.13f, 0.115f, 1f));
+        statusLabel = AddAnchoredText(right.transform, "Respuesta_Estado", "① Lee el expediente del centro. ② Elige una acción resaltada en dorado.",
+            14, new Color(0.55f, 0.96f, 0.73f), new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.23f), TextAnchor.MiddleLeft, FontStyle.Bold, true);
         planLabel = AddAnchoredText(right.transform, "Respuesta_PlanTexto", "El plan generado aparecerá aquí.",
             12, new Color(0.70f, 0.82f, 0.86f), new Vector2(0.05f, 0.025f), new Vector2(0.95f, 0.145f), TextAnchor.UpperLeft, FontStyle.Normal, true);
 
@@ -559,9 +563,11 @@ public sealed class IncidentAppUI : MonoBehaviour
             spatialControlsRoot.SetActive(false);
         if (hudStatusLabel != null)
             hudStatusLabel.text = "ESTACIÓN SOC ABIERTA · EXPEDIENTE 06";
-        if (!string.IsNullOrWhiteSpace(pendingInteractionPrompt) && statusLabel != null)
-            statusLabel.text = pendingInteractionPrompt;
+        var openedPrompt = pendingInteractionPrompt;
         pendingInteractionPrompt = null;
+        if (!string.IsNullOrWhiteSpace(openedPrompt) && planLabel != null)
+            planLabel.text = "PUESTO ABIERTO\n" + openedPrompt;
+        UpdateWorkflowHint();
     }
 
     void CloseSpatialConsole()
@@ -709,6 +715,8 @@ public sealed class IncidentAppUI : MonoBehaviour
         for (var i = 0; i < actionButtons.Length; i++)
         {
             var label = i < day.actionChoices.Length ? day.actionChoices[i] : "Opción no disponible";
+            if (i == day.recommendedActionIndex)
+                label = "→ " + label;
             SetButtonText(actionButtons[i], label);
             actionButtons[i].interactable = i < day.actionChoices.Length;
         }
@@ -728,15 +736,23 @@ public sealed class IncidentAppUI : MonoBehaviour
         }
 
         RefreshChoiceColors();
-        if (!spatialMode3D && statusLabel != null)
-            statusLabel.text = "Evidencia: " + day.evidenceLabel;
+        UpdateWorkflowHint();
         UpdateMetrics();
     }
 
     void SelectAction(int index)
     {
+        var day = gameManager != null ? gameManager.CurrentDay : null;
+        if (day == null || index < 0 || index >= day.actionChoices.Length)
+            return;
         selectedAction = index;
+        selectedRole = -1;
         RefreshChoiceColors();
+        UpdateWorkflowHint();
+        var consequence = GetActionConsequence(day, index);
+        if (planLabel != null)
+            planLabel.text = "CONSECUENCIA DE ESTA OPCIÓN\n" + consequence;
+        PlayActionConsequence(GetDayIndex(day), index);
     }
 
     void ReplayIncident()
@@ -776,16 +792,34 @@ public sealed class IncidentAppUI : MonoBehaviour
 
     void SelectRole(int index)
     {
+        if (selectedAction < 0)
+        {
+            if (statusLabel != null)
+                statusLabel.text = "← Primero elige una acción en la sección ①.";
+            return;
+        }
         selectedRole = index;
         RefreshChoiceColors();
+        UpdateWorkflowHint();
     }
 
     void RefreshChoiceColors()
     {
+        var day = gameManager != null ? gameManager.CurrentDay : null;
+        var recommended = new Color(0.39f, 0.29f, 0.12f, 1f);
+        var idle = new Color(0.10f, 0.16f, 0.13f, 1f);
         for (var i = 0; i < actionButtons.Length; i++)
-            SetButtonColor(actionButtons[i], i == selectedAction ? Green : new Color(0.10f, 0.16f, 0.13f));
+            SetButtonColor(actionButtons[i], i == selectedAction ? Blue :
+                (day != null && i == day.recommendedActionIndex ? recommended : idle));
         for (var i = 0; i < roleButtons.Length; i++)
-            SetButtonColor(roleButtons[i], i == selectedRole ? Blue : new Color(0.10f, 0.16f, 0.13f));
+        {
+            var canChooseRole = selectedAction >= 0;
+            roleButtons[i].interactable = canChooseRole && gameManager != null && gameManager.CurrentDay != null &&
+                                          i < gameManager.CurrentDay.roleChoices.Length;
+            var roleIsRecommended = canChooseRole && day != null && i == day.recommendedRoleIndex;
+            SetButtonColor(roleButtons[i], i == selectedRole ? Blue : (roleIsRecommended ? recommended : idle));
+        }
+        SetButtonColor(saveDecisionButton, selectedAction >= 0 && selectedRole >= 0 ? Green : new Color(0.16f, 0.22f, 0.20f, 1f));
     }
 
     void SaveDecision()
@@ -799,9 +833,20 @@ public sealed class IncidentAppUI : MonoBehaviour
 
         actionPicker.SaveChoice(day.id, selectedAction, selectedRole);
         var frozen = defenseControl != null && defenseControl.TryFreezeFundsOnFriday(day, actionPicker);
+        var actionCorrect = selectedAction == day.recommendedActionIndex;
+        var roleCorrect = selectedRole == day.recommendedRoleIndex;
+        var correctness = actionCorrect && roleCorrect
+            ? "RESPUESTA CORRECTA"
+            : (actionCorrect ? "ACCIÓN ADECUADA; CAMBIA EL RESPONSABLE" : "DECISIÓN REGISTRADA; REVISA EL RIESGO");
         statusLabel.text = frozen
-            ? "Defensa aplicada: órdenes retenidas desde el viernes."
-            : (actionPicker.IsCorrect(day) ? "Paso correcto guardado." : "Paso guardado; revisa la evidencia y el responsable.");
+            ? "✓ DEFENSA APLICADA: las órdenes quedan retenidas desde el viernes. Usa L1/R1 para seguir."
+            : "✓ " + correctness + ". Usa L1/R1 para revisar la siguiente señal.";
+        var result = actionCorrect
+            ? (roleCorrect ? "El paso recomendado queda asignado al equipo correcto." : "La acción es adecuada, pero el responsable no coincide con el expediente.")
+            : "Esta opción aumenta el riesgo descrito; compara su consecuencia con la opción sugerida.";
+        if (planLabel != null)
+            planLabel.text = "RESULTADO DE TU DECISIÓN\n" + GetActionConsequence(day, selectedAction) + "\n\n" + result;
+        RefreshChoiceColors();
         UpdateMetrics();
     }
 
@@ -828,6 +873,45 @@ public sealed class IncidentAppUI : MonoBehaviour
         alarmClip = Resources.Load<AudioClip>("Audio/Alerta_SOC");
         for (var i = 0; i < guidanceClips.Length; i++)
             guidanceClips[i] = Resources.Load<AudioClip>("Audio/Guia_Paso_0" + (i + 1));
+        for (var day = 0; day < consequenceClips.GetLength(0); day++)
+            for (var action = 0; action < consequenceClips.GetLength(1); action++)
+                consequenceClips[day, action] = Resources.Load<AudioClip>(
+                    "Audio/Consecuencias/Paso_0" + (day + 1) + "_Opcion_0" + (action + 1));
+    }
+
+    string GetActionConsequence(IncidentDayData day, int actionIndex)
+    {
+        if (day != null && day.actionConsequences != null && actionIndex >= 0 && actionIndex < day.actionConsequences.Length &&
+            !string.IsNullOrWhiteSpace(day.actionConsequences[actionIndex]))
+            return day.actionConsequences[actionIndex];
+        return "La simulación registra esta elección para que compares su efecto con la respuesta recomendada.";
+    }
+
+    void PlayActionConsequence(int dayIndex, int actionIndex)
+    {
+        if (!soundEnabled || announcementSource == null || dayIndex < 0 || dayIndex >= consequenceClips.GetLength(0) ||
+            actionIndex < 0 || actionIndex >= consequenceClips.GetLength(1))
+            return;
+        var clip = consequenceClips[dayIndex, actionIndex];
+        if (clip == null)
+            return;
+        if (announcementRoutine != null)
+            StopCoroutine(announcementRoutine);
+        announcementRoutine = null;
+        announcementSource.Stop();
+        announcementSource.PlayOneShot(clip, 0.95f);
+    }
+
+    void UpdateWorkflowHint()
+    {
+        if (statusLabel == null || gameManager == null || gameManager.CurrentDay == null)
+            return;
+        if (selectedAction < 0)
+            statusLabel.text = "① Lee el expediente del centro.\n→ ② Elige una acción; la recomendada está resaltada en dorado.";
+        else if (selectedRole < 0)
+            statusLabel.text = "✓ Acción elegida.\n→ ② Ahora selecciona quién se hará cargo.";
+        else
+            statusLabel.text = "✓ Respuesta y responsable listos.\n→ ③ Pulsa REGISTRAR DECISIÓN para guardar.";
     }
 
     int GetDayIndex(IncidentDayData day)
